@@ -157,7 +157,8 @@ function Navbar() {
                     WebkitBackdropFilter: "blur(20px)",
                     opacity: open ? 1 : 0,
                     pointerEvents: open ? "auto" : "none",
-                    transition: "opacity 0.3s ease",
+                    visibility: open ? "visible" : "hidden",
+                    transition: "opacity 0.3s ease, visibility 0.3s ease",
                 }}
                 onClick={() => setOpen(false)}
             >
@@ -208,7 +209,7 @@ function Navbar() {
                                 transform: open ? "translateX(0)" : "translateX(-20px)",
                                 transition: `opacity 0.3s ease ${0.06 + i * 0.05}s, transform 0.35s ease ${0.06 + i * 0.05}s`,
                             }}
-                            className={`dr-row cursor-pointer pointer-events-auto ${active === to ? "on" : ""}`}
+                            className={`dr-row cursor-pointer ${open ? "pointer-events-auto" : "pointer-events-none"} ${active === to ? "on" : ""}`}
                         >
                             <span className="dr-n">{String(i + 1).padStart(2, "0")}</span>
                             <span className="dr-l">{pick(label)}</span>
