@@ -35,13 +35,27 @@ function pxHit(s: PxShape, px: number, py: number): boolean {
   const d1 = sg(a, b), d2 = sg(b, c), d3 = sg(c, a);
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
 }
-function pxSprite(W: number, H: number, shapes: PxShape[], outline: string, scale: number): string {
+type PxShade = { base: string; light: string; mid: string; dark: string };
+function pxSprite(W: number, H: number, shapes: PxShape[], outline: string, scale: number, shade?: PxShade): string {
   const g: (string | null)[] = new Array(W * H).fill(null);
   for (const s of shapes) {
     const b = pxBox(s);
     const x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1]));
     const x1 = Math.min(W - 1, Math.ceil(b[2])), y1 = Math.min(H - 1, Math.ceil(b[3]));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (pxHit(s, x + 0.5, y + 0.5)) g[y * W + x] = s.c;
+  }
+  if (shade) {
+    const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && g[y * W + x] !== null;
+    const sh = g.slice();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (g[i] !== shade.base) continue;
+      if (!solid(x + 1, y) || !solid(x, y + 1)) sh[i] = shade.dark;
+      else if (!solid(x + 2, y) || !solid(x, y + 2)) sh[i] = shade.mid;
+      else if (!solid(x - 1, y) || !solid(x, y - 1)) sh[i] = shade.light;
+      else if (y > H * 0.64) sh[i] = shade.mid;
+    }
+    for (let i = 0; i < g.length; i++) g[i] = sh[i];
   }
   const o = g.slice();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -84,7 +98,7 @@ const pxText = (x: number, y: number, size: number, str: string, fill: string, a
 
 // Paleta do LimpAttack (a mesma da landing do jogo)
 const LA = { nav: "#0E2440", az: "#173A5F", med: "#3675B8", cla: "#9FD1F8", ceu: "#65ACE4", ama: "#FEC834", cre: "#FFF8E1", red: "#e8524a", grn: "#3fc06b" };
-const MAO = { b: "#6fae3a", s: "#5c9a32", d: "#3f6f22", l: "#94cc5c", line: "#7d33c9", mouth: "#1f3a12" };
+const MAO = { b: "#5f9c33", s: "#4b8028", d: "#2f5419", l: "#86bd4f", dk: "#365f1c", line: "#7d33c9", mouth: "#1a3010" };
 
 // Nala de costas em pixel art, na mesma densidade de pixel do germe. A silhueta e as linhas internas seguem o sprite de
 // batalha do jogo; o sombreado é cel-shading com luz vinda de cima à esquerda. K contorno, S/D sombra, O base, L luz, C ponta da cauda
@@ -246,7 +260,7 @@ function LimpattackEffect() {
   const faint = pxEase((p - 0.8) / 0.08);
   const flash = struck && Math.floor(t * 18) % 2 === 0;
   s += `<clipPath id="laClip"><rect x="100" y="0" width="120" height="64"/></clipPath>`;
-  const mao = pxSprite(25, 26, maoPodreShapes(t), MAO.line, 1.75);
+  const mao = pxSprite(25, 26, maoPodreShapes(t), MAO.line, 1.75, { base: MAO.b, light: MAO.l, mid: MAO.s, dark: MAO.dk });
   s += `<g clip-path="url(#laClip)">${pxAt(136 + enter * 90 + shake + strike, 18 + Math.sin(t * 2.4) * 1.2 + faint * 48, mao, ` opacity="${pxF((flash ? 0.25 : 1) * (1 - faint * 0.5))}"`)}</g>`;
   const mx = 136 + enter * 90 + shake + strike, my = 18 + Math.sin(t * 2.4) * 1.2 + faint * 48, alive = 1 - faint;
   for (let d = 0; d < 2; d++) {
