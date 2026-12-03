@@ -315,7 +315,7 @@ export default function Frontista() {
             {/* Cabeçalho */}
             <div className="relative z-10 px-4 mb-12 text-center"
                 style={{ opacity: inView ? 1 : 0, transform: inView ? "none" : "translateY(18px)", transition: "opacity 0.6s ease, transform 0.6s ease" }}>
-                <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
+                <h2 className="sec-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
                     <span className="text-emerald-400/40 font-light">&lt;</span>{" "}Frontista{" "}<span className="text-emerald-400/40 font-light">/&gt;</span>
                 </h2>
                 <p className="mt-4 max-w-xl mx-auto text-sm leading-relaxed text-zinc-400">

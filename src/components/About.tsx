@@ -111,7 +111,7 @@ function About() {
     return (
         <section ref={sectionRef} id="about" className="relative px-6 py-24 flex justify-center">
             <div className={`abt${inView ? " is-in" : ""} relative z-10 w-full max-w-5xl`}>
-                <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent text-center">
+                <h2 className="sec-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent text-center">
                     <span className="text-emerald-400/40 font-light">&lt;</span>{" "}{t("Sobre", "About")}{" "}<span className="text-emerald-400/40 font-light">/&gt;</span>
                 </h2>
                 <p className="mt-4 mb-12 mx-auto max-w-xl text-center text-sm leading-relaxed text-zinc-400">{t("Quem está por trás do código.", "The person behind the code.")}</p>

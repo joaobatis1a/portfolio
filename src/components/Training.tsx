@@ -97,14 +97,14 @@ function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
     return (
         <div className="fixed inset-0 z-[60] grid grid-rows-[auto_1fr_auto_auto] bg-[rgba(2,6,14,.95)]" role="dialog" aria-modal="true" aria-label={t("Certificado", "Certificate")}>
             <div className="flex items-center justify-between gap-3 px-4 pt-4">
-                <span className="font-mono text-xs tracking-widest text-cyan-200/70">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
+                <span className="font-sans text-xs tracking-widest text-cyan-200/70">{String(k + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
                 <button type="button" onClick={onClose} aria-label={t("Fechar", "Close")} className="grid h-11 w-11 place-items-center rounded-full border border-cyan-400/40 bg-cyan-500/10 text-cyan-100">✕</button>
             </div>
             <div className="relative grid min-h-0 items-center px-4 sm:px-20" onPointerDown={(e) => { swipeX.current = e.clientX; }} onPointerUp={(e) => { const dx = e.clientX - swipeX.current; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
                 <button type="button" onClick={() => go(-1)} aria-label={t("Anterior", "Previous")} className="absolute left-6 top-1/2 z-10 hidden -translate-y-1/2 grid h-14 w-14 place-items-center rounded-full border-2 border-cyan-300 bg-[#0b0a1f]/90 text-3xl leading-none text-white shadow-[0_0_18px_rgba(0,190,255,.55)] sm:grid">‹</button>
                 <figure className="grid min-w-0 justify-items-center gap-3">
                     <img src={`/certs/${CKEYS[k]}.jpg`} alt={c.t} className="max-h-[calc(100vh-300px)] max-w-full rounded-md sm:max-h-[calc(100vh-210px)] shadow-[0_0_0_1px_rgba(0,190,255,.5),0_0_40px_rgba(0,149,255,.3)]" />
-                    <figcaption className="text-center text-sm font-semibold text-white">{c.t}<small className="mt-1 block font-mono text-xs text-sky-200">{c.i} · {c.d}</small></figcaption>
+                    <figcaption className="text-center text-sm font-semibold text-white">{c.t}<small className="mt-1 block font-sans text-xs text-sky-200">{c.i} · {c.d}</small></figcaption>
                 </figure>
                 <button type="button" onClick={() => go(1)} aria-label={t("Próximo", "Next")} className="absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 grid h-14 w-14 place-items-center rounded-full border-2 border-cyan-300 bg-[#0b0a1f]/90 text-3xl leading-none text-white shadow-[0_0_18px_rgba(0,190,255,.55)] sm:grid">›</button>
             </div>
@@ -171,11 +171,11 @@ function Game() {
     };
 
     return (
-        <div className="relative overflow-hidden rounded-2xl bg-[#0b0a1f] font-['Press_Start_2P'] text-white shadow-[0_0_0_4px_#1e1b4b,0_0_0_8px_#0b0a1f,0_30px_60px_rgba(0,0,0,.55)]">
+        <div className="relative overflow-hidden rounded-2xl bg-[#0b0a1f] font-['Jersey_10'] text-white shadow-[0_0_0_4px_#1e1b4b,0_0_0_8px_#0b0a1f,0_30px_60px_rgba(0,0,0,.55)]">
             <div className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(2px_2px_at_10%_20%,#fff_50%,transparent_51%),radial-gradient(2px_2px_at_60%_70%,#a5b4fc_50%,transparent_51%),radial-gradient(2px_2px_at_85%_30%,#fff_50%,transparent_51%)] [background-size:200px_140px,200px_140px,260px_180px]" />
             <div className="pointer-events-none absolute inset-0 [background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.18)_0_2px,transparent_2px_4px)]" />
 
-            <div className="relative z-10 flex flex-wrap items-center gap-4 border-b-4 border-[#312e81] bg-[#1e1b4b] px-4 py-4 text-[10px]">
+            <div className="relative z-10 flex flex-wrap items-center gap-4 border-b-4 border-[#312e81] bg-[#1e1b4b] px-4 py-4 text-[18px]">
                 <span>{unacc("JOÃO")}</span>
                 <span className="text-yellow-300">LV {lv}</span>
                 <div className="relative h-4 min-w-[120px] flex-1 border-[3px] border-white bg-[#0b0a1f]">
@@ -200,12 +200,12 @@ function Game() {
             </div>
 
             {/* diálogo do mundo */}
-            <div className="relative z-10 mx-[18px] mb-5 mt-1.5 min-h-[300px] border-4 border-white bg-[#0b0a1f] px-5 py-[18px] max-[640px]:min-h-[570px] shadow-[0_0_0_4px_#0b0a1f,inset_0_0_0_4px_#312e81] text-[10.5px] leading-[2]">
-                <h3 className="mb-2 text-[13px] font-normal" style={{ color: yr.c }}>
+            <div className="relative z-10 mx-[18px] mb-5 mt-1.5 min-h-[300px] border-4 border-white bg-[#0b0a1f] px-5 py-[18px] max-[640px]:min-h-[570px] shadow-[0_0_0_4px_#0b0a1f,inset_0_0_0_4px_#312e81] text-[19px] leading-[1.8]">
+                <h3 className="mb-2 text-[22px] font-normal" style={{ color: yr.c }}>
                     {unacc(`MUNDO ${cur + 1} · ${yr.y}`)}
-                    <small className="block text-[9px] text-indigo-200">{unacc(`${yr.l.toUpperCase()} · ${yr.e.length} ${yr.e.length === 1 ? "MISSÃO CONCLUÍDA" : "MISSÕES CONCLUÍDAS"}`)}</small>
+                    <small className="block text-[16px] text-indigo-200">{unacc(`${yr.l.toUpperCase()} · ${yr.e.length} ${yr.e.length === 1 ? "MISSÃO CONCLUÍDA" : "MISSÕES CONCLUÍDAS"}`)}</small>
                 </h3>
-                <ul className="m-0 mb-2 grid list-none gap-2.5 p-0 font-sans text-[13.5px] normal-case leading-normal">
+                <ul className="m-0 mb-2 grid list-none gap-2.5 p-0 font-['Jersey_10'] text-[19px] normal-case leading-relaxed">
                     {yr.e.map((e, k) => (
                         <li key={k} className="flex items-start gap-3">
                             <span className="mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center border-[3px] border-green-400 after:h-1.5 after:w-1.5 after:bg-green-400" />
@@ -215,14 +215,14 @@ function Game() {
                 </ul>
                 <div className="mt-3 flex flex-wrap gap-2.5">
                     {yr.e.filter((e) => e.g).map((e, k) => (
-                        <span key={k} className="flex items-center gap-2 border-[3px] bg-[#1e1b4b] px-2.5 py-1.5 text-[8px] leading-snug" style={{ borderColor: TAG[e.g!] }}>
+                        <span key={k} className="flex items-center gap-2 border-[3px] bg-[#1e1b4b] px-2.5 py-1.5 text-[15px] leading-snug" style={{ borderColor: TAG[e.g!] }}>
                             <Pix name={ICON[e.g!]} />
                             <span>{unacc(e.g!.toUpperCase())}{e.n ? <><br />{unacc(e.n.toUpperCase())}</> : null}</span>
                         </span>
                     ))}
                     {yr.certs.map((ck) => (
                         <button key={ck} type="button" onClick={() => setViewer(CKEYS.indexOf(ck))}
-                            className="flex items-center gap-2 border-[3px] border-blue-400 bg-[#1e1b4b] px-2.5 py-1.5 text-left text-[8px] leading-snug text-white transition-transform hover:-translate-y-0.5">
+                            className="flex items-center gap-2 border-[3px] border-blue-400 bg-[#1e1b4b] px-2.5 py-1.5 text-left text-[15px] leading-snug text-white transition-transform hover:-translate-y-0.5">
                             <Pix name="scroll" color="#60a5fa" />
                             <span>{unacc(`CERTIFICADO · ${CERTS[ck].i.toUpperCase()}`)}<br />{unacc(CERTS[ck].s)}</span>
                         </button>
@@ -243,13 +243,13 @@ function Game() {
             </div>
 
             {toast && (
-                <div key={`${toast.g}-${cur}`} className="absolute right-4 top-[76px] z-20 flex max-w-[min(330px,calc(100%-32px))] items-center gap-3 border-4 border-yellow-300 bg-[#0b0a1f] px-3.5 py-3 text-[8.5px] leading-[1.7] shadow-[0_6px_0_#000] shadow-[0_6px_0_#000] [animation:toastIn_.35s_steps(5)_both]">
+                <div key={`${toast.g}-${cur}`} className="absolute right-4 top-[76px] z-20 flex max-w-[min(330px,calc(100%-32px))] items-center gap-3 border-4 border-yellow-300 bg-[#0b0a1f] px-3.5 py-3 text-[16px] leading-[1.4] shadow-[0_6px_0_#000] shadow-[0_6px_0_#000] [animation:toastIn_.35s_steps(5)_both]">
                     <Pix name={ICON[toast.g]} />
-                    <span><b className="block text-[9px] font-normal text-yellow-300">{unacc("CONQUISTA DESBLOQUEADA")}</b>{unacc(toast.g.toUpperCase())}{toast.n ? ` · ${unacc(toast.n.toUpperCase())}` : ""}</span>
+                    <span><b className="block text-[16px] font-normal text-yellow-300">{unacc("CONQUISTA DESBLOQUEADA")}</b>{unacc(toast.g.toUpperCase())}{toast.n ? ` · ${unacc(toast.n.toUpperCase())}` : ""}</span>
                 </div>
             )}
             {lvUp && (
-                <div key={lvUp} className="pointer-events-none absolute left-1/2 top-[68px] z-30 max-w-[88%] border-4 border-yellow-300 bg-[#0b0a1f] px-3 py-2 text-center text-[10px] leading-relaxed text-yellow-300 shadow-[0_4px_0_#000] [animation:lvBox_1.6s_steps(6)_forwards]">
+                <div key={lvUp} className="pointer-events-none absolute left-1/2 top-[68px] z-30 max-w-[88%] border-4 border-yellow-300 bg-[#0b0a1f] px-3 py-2 text-center text-[18px] leading-relaxed text-yellow-300 shadow-[0_4px_0_#000] [animation:lvBox_1.6s_steps(6)_forwards]">
                     {lvUp}
                 </div>
             )}
@@ -267,7 +267,7 @@ function Wall() {
     const rot = ["-3deg", "2deg", "-1.5deg", "3deg", "2.5deg", "-2.5deg", "1.5deg", "-3.5deg"];
     return (
         <div data-cert-wall className="mx-auto mt-16 w-full max-w-[1060px]">
-            <h3 className="mb-4 text-center font-mono text-xs uppercase tracking-[0.24em] text-sky-300 [text-shadow:0_0_12px_rgba(0,180,255,.6)]">{t("Certificados", "Certificates")}</h3>
+            <h3 className="mb-4 text-center font-sans text-xs uppercase tracking-[0.24em] text-sky-300 [text-shadow:0_0_12px_rgba(0,180,255,.6)]">{t("Certificados", "Certificates")}</h3>
             <div className="relative isolate overflow-hidden rounded-[18px] bg-[#010614] shadow-[0_0_0_1px_rgba(0,149,255,.5),0_0_40px_rgba(0,149,255,.22),inset_0_0_60px_rgba(0,100,255,.14)] [background-image:linear-gradient(rgba(0,170,255,.09)_1px,transparent_1px),linear-gradient(90deg,rgba(0,170,255,.09)_1px,transparent_1px),radial-gradient(80%_60%_at_50%_0%,rgba(0,120,255,.28),transparent_70%)] [background-size:44px_44px,44px_44px,auto]">
                 <div className="pointer-events-none absolute inset-0 z-[1] [background:repeating-linear-gradient(0deg,transparent_0_3px,rgba(0,180,255,.05)_3px_4px)]" />
                 <div className="pointer-events-none absolute inset-2.5 z-[3] rounded-xl border-2 border-sky-400/90 [mask:linear-gradient(#000_0_0)_top_left/26px_26px_no-repeat,linear-gradient(#000_0_0)_top_right/26px_26px_no-repeat,linear-gradient(#000_0_0)_bottom_left/26px_26px_no-repeat,linear-gradient(#000_0_0)_bottom_right/26px_26px_no-repeat]" />
@@ -297,9 +297,9 @@ export default function Training() {
     return (
         <section id="training" className="relative flex flex-col items-center px-4 py-28">
             <div className="w-full max-w-[1100px] text-center">
-                <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
+                <h2 className="font-['Jersey_10'] text-3xl leading-relaxed sm:text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
                     <span className="text-emerald-400/40 font-light">&lt;</span>
-                    {" "}{t("Formação", "Training")}{" "}
+                    {" "}{t("Trajetória", "Journey")}{" "}
                     <span className="text-emerald-400/40 font-light">/&gt;</span>
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-400">
@@ -315,22 +315,22 @@ export default function Training() {
                 @keyframes lvBox { 0% { opacity: 0; transform: translate(-50%, 8px); } 12% { opacity: 1; transform: translate(-50%, 0); } 82% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
                 @keyframes bob { 50% { transform: translateY(-6px); } }
                 .wn { position: absolute; width: 86px; margin-left: -43px; display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; font: inherit; }
-                .wn .plt { position: relative; width: 64px; height: 52px; display: grid; place-items: center; background: var(--c); box-shadow: inset -6px -6px 0 rgba(0,0,0,.28), inset 6px 6px 0 rgba(255,255,255,.25), 0 6px 0 #000; font-size: 15px; color: #0b0a1f; transition: transform .15s steps(2); }
+                .wn .plt { position: relative; width: 64px; height: 52px; display: grid; place-items: center; background: var(--c); box-shadow: inset -6px -6px 0 rgba(0,0,0,.28), inset 6px 6px 0 rgba(255,255,255,.25), 0 6px 0 #000; font-size: 22px; color: #0b0a1f; transition: transform .15s steps(2); }
                 .wn:hover .plt { transform: translateY(-3px); }
                 .wn[aria-current="true"] .plt { animation: bob .8s steps(2) infinite; }
                 .wn .cur { position: absolute; top: -30px; width: 16px; height: 14px; opacity: 0; background: #fde047; clip-path: polygon(0 0,100% 0,50% 100%); }
                 .wn[aria-current="true"] .cur { opacity: 1; animation: bob .5s steps(2) infinite; }
-                .wn .nm { font-size: 9px; line-height: 1.5; text-align: center; color: #c7d2fe; }
-                .wn .nm b { display: block; font-size: 11px; color: #fff; font-weight: 400; }
+                .wn .nm { font-size: 14px; line-height: 1.3; text-align: center; color: #c7d2fe; }
+                .wn .nm b { display: block; font-size: 17px; color: #fff; font-weight: 400; }
                 .wmap svg.path path { fill: none; stroke: #6366f1; stroke-width: 4; stroke-dasharray: 4 10; stroke-linecap: square; animation: march 1s steps(7) infinite; }
                 @keyframes march { to { stroke-dashoffset: -14px; } }
                 @media (max-width: 640px) {
                     .wmap { height: 230px; margin: 10px 4px 0; }
                     .wn { width: 62px; margin-left: -31px; gap: 6px; }
-                    .wn .plt { width: 42px; height: 36px; font-size: 11px; }
+                    .wn .plt { width: 42px; height: 36px; font-size: 16px; }
                     .wn .cur { top: -24px; }
-                    .wn .nm { font-size: 7px; }
-                    .wn .nm b { font-size: 9px; }
+                    .wn .nm { font-size: 11px; }
+                    .wn .nm b { font-size: 14px; }
                 }
                 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
             `}</style>

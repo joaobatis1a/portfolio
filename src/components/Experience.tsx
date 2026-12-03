@@ -97,7 +97,7 @@ export default function Experience() {
     return (
         <section id="experience" className="relative flex flex-col items-center justify-center px-4 py-28 overflow-hidden">
             <div className="relative z-10 w-full max-w-3xl text-center">
-                <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
+                <h2 className="sec-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
                     <span className="text-emerald-400/40 font-light">&lt;</span>
                     {" "}{t("Experiência", "Experience")}{" "}
                     <span className="text-emerald-400/40 font-light">/&gt;</span>
