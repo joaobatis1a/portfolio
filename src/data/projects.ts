@@ -285,6 +285,22 @@ export const UNLOCKED: UnlockedProjectData[] = [
     mx: 120, my: 380,
     color: palette(220, 38, 38, 252, 165, 165, "#dc2626"),
   },
+  {
+    id: "alvorada",
+    name: "Alvorada Verde",
+    period: { pt: "nov. de 2026 – nov. de 2026", en: "Nov 2026 – Nov 2026" },
+    shortDesc: { pt: "Site de uma incorporadora imobiliária fictícia, com janela em arco que abre no scroll, vitrine de empreendimentos e página própria para cada imóvel.", en: "Website for a fictional real estate developer, with an arched window that opens on scroll, a showcase of developments and a dedicated page for each property." },
+    fullDesc: { pt: "Redesign de um site de incorporadora, pensado para vender a sensação de morar antes da ficha técnica. A home abre com uma janela em arco que cresce com o scroll e segue para uma vitrine de empreendimentos, com um palco de fotos que avança sozinho e filtro por fase (lançamento, em obra, pronto). Cada imóvel tem página própria, com reel dos renders, ficha técnica, lazer, galeria com ampliação, planta e contato direto pelo WhatsApp; a listagem filtra por cidade, quartos e nome, sincronizada com a URL. No celular, a navegação vira um dock inferior ao alcance do polegar. Marca, empreendimentos e dados são fictícios, e o projeto é somente front-end, com o conteúdo em arquivos de dados.", en: "Redesign of a real estate developer's website, built to sell the feeling of living there before the spec sheet. The home page opens with an arched window that grows as you scroll and moves on to a showcase of developments, with a photo stage that advances on its own and a filter by phase (launch, under construction, ready). Each property has its own page, with a reel of renders, spec sheet, leisure areas, a gallery with zoom, floor plan and direct contact by WhatsApp; the listing filters by city, bedrooms and name, synced with the URL. On mobile, navigation becomes a bottom dock within thumb reach. Brand, developments and data are fictional, and the project is front-end only, with content in data files." },
+    role: { pt: "Desenvolvedor front-end (solo)", en: "Front-end developer (solo)" },
+    stack: ["Next.js", "React", "TypeScript", "Tailwind", "Motion", "Lenis"],
+    github: "https://github.com/joaobatis1a/alvorada-verde",
+    demo: "https://alvorada-verde.vercel.app/",
+    trailer: null,
+    award: null,
+    island: "solo", logo: "/logos/projects/alvorada.png",
+    mx: 140, my: 270,
+    color: palette(156, 194, 122, 220, 236, 196, "#9cc27a"),
+  },
 ];
 
 /** Quantidade de projetos: a mesma lista da seção Projetos (usada também no texto de Sobre) */

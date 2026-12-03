@@ -828,6 +828,72 @@ function RafaEffect() {
   return <svg viewBox="0 0 220 140" shapeRendering="geometricPrecision" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
 }
 
+// Alvorada Verde: diorama de papel recortado em arco, com camadas que sobem e balançam em paralaxe
+function AlvoradaEffect() {
+  const t = useClock();
+  const cycle = 10;
+  const p = (t % cycle) / cycle;
+  const f = (n: number) => n.toFixed(2);
+  const clamp = (x: number) => Math.min(1, Math.max(0, x));
+  const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
+  const back = (x: number) => { x = clamp(x); const a = 1.5; return 1 + (a + 1) * Math.pow(x - 1, 3) + a * Math.pow(x - 1, 2); };
+  const fade = 1 - ease((p - 0.92) / 0.08);
+  const fadeIn = (s: number, dur = 0.08) => ease((p - s) / dur) * fade;
+  const C = { forest: "23,58,43", forest2: "34,82,64", leaf: "156,194,122", teal: "29,127,114", sun: "242,166,90", cr: "244,239,228" };
+  const cx = 110, top = 26, bt = 86, w = 56;
+  const sway = Math.sin(t * 0.45);
+  const arch = (ww: number, tp: number, b: number) =>
+    `M${f(cx - ww / 2)} ${b}V${f(tp + ww / 2)}A${f(ww / 2)} ${f(ww / 2)} 0 0 1 ${f(cx + ww / 2)} ${f(tp + ww / 2)}V${b}Z`;
+  const lay = (st: number, par: number, inner: string, shadowD?: string) => {
+    const kk = clamp((p - st) / 0.12), b = back(kk), dy = (1 - b) * 24, o = ease(kk * 2) * fade;
+    if (o < 0.003) return "";
+    const sh = shadowD ? `<path d="${shadowD}" fill="rgba(0,0,0,.38)" transform="translate(0 -1.8)"/>` : "";
+    return `<g opacity="${f(o)}" transform="translate(${f(par * sway)} ${f(dy)})">${sh}${inner}</g>`;
+  };
+  let s = `<defs><radialGradient id="alvPaperGlow"><stop offset="0" stop-color="rgb(${C.sun})" stop-opacity=".6"/><stop offset="1" stop-color="rgb(${C.sun})" stop-opacity="0"/></radialGradient><clipPath id="alvPaperClip"><path d="${arch(w, top, bt)}"/></clipPath></defs>`;
+  s += `<g opacity="${f(fade)}"><path d="${arch(w + 6, top - 3, bt + 1)}" fill="rgb(10,24,18)"/></g>`;
+  s += `<g clip-path="url(#alvPaperClip)">`;
+  s += lay(0.03, 0, `<rect x="70" y="20" width="80" height="76" fill="rgb(${C.forest2})"/>`);
+  ([[100, 36], [120, 34], [108, 46], [95, 50], [124, 48]] as [number, number][]).forEach(([x, y], i) => {
+    s += `<circle cx="${x}" cy="${y}" r=".7" fill="rgba(${C.cr},${f(fadeIn(0.3) * (0.4 + 0.4 * Math.sin(t * 2 + i)))})"/>`;
+  });
+  s += lay(0.1, 0.4, `<circle cx="110" cy="50" r="22" fill="url(#alvPaperGlow)"/><circle cx="110" cy="50" r="10" fill="rgb(${C.sun})"/>`, "M100 50a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z");
+  const h1 = "M60 68C80 58 100 58 115 64S140 66 160 58V94H60Z";
+  s += lay(0.18, 1.2, `<path d="${h1}" fill="rgb(${C.teal})"/>`, h1);
+  const h2 = "M60 76C80 68 96 70 112 74S142 74 160 68V94H60Z";
+  s += lay(0.26, 2.1, `<path d="${h2}" fill="rgb(${C.leaf})"/>`, h2);
+  let bl = "";
+  ([[98, 15], [105, 22], [123, 13]] as [number, number][]).forEach(([x, h], i) => {
+    const y0 = 79 - h;
+    bl += `<rect x="${x}" y="${y0}" width="5.6" height="${h}" fill="rgb(${C.forest})"/>`;
+    for (let r = 0; r < 4; r++) {
+      const wy = y0 + 2.4 + r * 4;
+      if (wy + 1.6 < 77) {
+        bl += `<rect x="${x + 1.3}" y="${f(wy)}" width="1.1" height="1.5" fill="rgba(${C.sun},${f(fadeIn(0.55) * (0.55 + 0.4 * Math.sin(t * 2.5 + i * 2 + r)))})"/>`;
+        bl += `<rect x="${x + 3.3}" y="${f(wy)}" width="1.1" height="1.5" fill="rgba(${C.sun},${f(fadeIn(0.55) * (0.5 + 0.4 * Math.sin(t * 2.1 + i + r * 1.5)))})"/>`;
+      }
+    }
+  });
+  s += lay(0.34, 3, bl, "M98 64h5.6v15h-5.6ZM105 57h5.6v22h-5.6ZM123 66h5.6v13h-5.6Z");
+  const h3 = "M60 82C84 76 100 80 116 82S144 80 160 76V94H60Z";
+  s += lay(0.42, 4, `<path d="${h3}" fill="rgb(${C.teal})"/>`, h3);
+  let tr = "";
+  [76, 84, 140, 148].forEach((x, i) => {
+    const y = 80 - (i % 2);
+    tr += `<path d="M${x} ${y - 11}l-3.6 6h2l-3 5h8l-3-5h2Z" fill="rgb(${C.forest})"/><path d="M${x} ${y - 1}v3" stroke="rgb(${C.forest})" stroke-width="1"/>`;
+  });
+  s += lay(0.5, 5.2, tr);
+  let bird = "";
+  for (let b = 0; b < 3; b++) {
+    const bx = 70 + ((t * 5 + b * 28) % 80), by = 40 + b * 7 + Math.sin(t * 2 + b) * 1.5, fl = Math.sin(t * 9 + b) * 1.2;
+    bird += `<path d="M${f(bx - 2)} ${f(by + fl)}Q${f(bx)} ${f(by - 1.2)} ${f(bx + 0.1)} ${f(by)}Q${f(bx + 0.4)} ${f(by - 1.2)} ${f(bx + 2.4)} ${f(by + fl)}" fill="none" stroke="rgba(${C.cr},.85)" stroke-width=".6" stroke-linecap="round"/>`;
+  }
+  s += `<g opacity="${f(fadeIn(0.62))}">${bird}</g>`;
+  s += `</g>`;
+  s += `<path d="${arch(w, top, bt)}" fill="none" stroke="rgba(${C.cr},.9)" stroke-width="1.4" stroke-linejoin="round" opacity="${f(fade)}"/>`;
+  return <svg viewBox="0 0 220 140" shapeRendering="geometricPrecision" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
+}
+
 const CARD_EFFECTS: Record<string, React.FC> = {
   limpattack: LimpattackEffect,
   benevo: BenevoEffect,
@@ -841,6 +907,7 @@ const CARD_EFFECTS: Record<string, React.FC> = {
   nina: NinaEffect,
   driblou: DriblouEffect,
   rafa: RafaEffect,
+  alvorada: AlvoradaEffect,
 };
 
 /* Animação de um projeto como tile solto (usada no carrossel do Frontista) */
@@ -880,6 +947,7 @@ const THEME: Record<string, { c: string; c2: string; on: string; f: string; w: n
   limpattack:  { c: "#fbbf24", c2: "#fb923c", on: "#1c1917", f: "'Pixelify Sans'", w: 700, ls: "0", fs: .82 },
   driblou:     { c: "#dc2626", c2: "#facc15", on: "#fff",    f: "'Big Shoulders Stencil','Big Shoulders'", w: 800, tt: "uppercase", ls: ".02em", fs: 1 },
   rafa:        { c: "#c9b79a", c2: "#f5f0e6", on: "#1c1c1c",  f: "'Cormorant Garamond',serif", w: 600, ls: ".01em", fs: 1 },
+  alvorada:    { c: "#9cc27a", c2: "#f2a65a", on: "#10231a", f: "'Big Shoulders'", w: 800, tt: "uppercase", ls: ".01em", fs: 1 },
 };
 
 const CATEGORY: Record<string, L10n> = {
@@ -895,6 +963,7 @@ const CATEGORY: Record<string, L10n> = {
   limpattack:  { pt: "Jogo educativo", en: "Educational game" },
   driblou:     { pt: "Site de clube de Pro Clubs", en: "Pro Clubs club website" },
   rafa:        { pt: "Arquitetura · site institucional", en: "Architecture · institutional site" },
+  alvorada:    { pt: "Site de incorporadora imobiliária", en: "Real estate developer website" },
 };
 
 const themeVars = (id: string): CSSProperties => {
@@ -973,7 +1042,7 @@ function Projects() {
   return (
     <section ref={sectionRef} id="projects" className="pw relative px-4 py-24 md:px-8">
       <div className="mx-auto max-w-[1400px]">
-        <h2 className="pw-title text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent text-center">
+        <h2 className="sec-title pw-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent text-center">
           <span className="text-emerald-400/40 font-light">&lt;</span>{" "}{t("Projetos", "Projects")}{" "}<span className="text-emerald-400/40 font-light">/&gt;</span>
         </h2>
         <p className="mt-4 mb-16 mx-auto max-w-2xl text-center text-sm leading-relaxed text-zinc-400">{t("Cada projeto no seu canal. Escolha um monitor para ver a animação, a stack e o case.", "Each project on its own channel. Pick a monitor to see the animation, the stack and the case.")}</p>
