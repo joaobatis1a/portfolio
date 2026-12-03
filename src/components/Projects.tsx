@@ -5,106 +5,332 @@ import { useLang, type L10n } from "../i18n/context";
 
 /* ── Per-project card effects ── */
 
-// Limpattack: pixel fox walks across the card
-function LimpattackEffect() {
-  const t = useClock();
+/* ── Motor de pixel do LimpAttack: formas simples viram uma grade de pixels com contorno ── */
+type PxShape =
+  | { t: "e"; cx: number; cy: number; rx: number; ry: number; c: string }
+  | { t: "s"; x1: number; y1: number; x2: number; y2: number; r: number; c: string }
+  | { t: "r"; x: number; y: number; w: number; h: number; c: string }
+  | { t: "p"; p: [number, number][]; c: string };
+const pxClamp = (x: number) => Math.min(1, Math.max(0, x));
+const pxEase = (x: number) => 1 - Math.pow(1 - pxClamp(x), 3);
+const pxF = (n: number) => String(Math.round(n * 100) / 100);
+function pxBox(s: PxShape): [number, number, number, number] {
+  if (s.t === "e") return [s.cx - s.rx, s.cy - s.ry, s.cx + s.rx, s.cy + s.ry];
+  if (s.t === "s") return [Math.min(s.x1, s.x2) - s.r, Math.min(s.y1, s.y2) - s.r, Math.max(s.x1, s.x2) + s.r, Math.max(s.y1, s.y2) + s.r];
+  if (s.t === "r") return [s.x, s.y, s.x + s.w, s.y + s.h];
+  const xs = s.p.map(q => q[0]), ys = s.p.map(q => q[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+function pxHit(s: PxShape, px: number, py: number): boolean {
+  if (s.t === "e") { const dx = (px - s.cx) / s.rx, dy = (py - s.cy) / s.ry; return dx * dx + dy * dy <= 1; }
+  if (s.t === "r") return px >= s.x && px < s.x + s.w && py >= s.y && py < s.y + s.h;
+  if (s.t === "s") {
+    const vx = s.x2 - s.x1, vy = s.y2 - s.y1, l2 = vx * vx + vy * vy || 1e-6;
+    const k = pxClamp(((px - s.x1) * vx + (py - s.y1) * vy) / l2);
+    const qx = s.x1 + vx * k - px, qy = s.y1 + vy * k - py;
+    return qx * qx + qy * qy <= s.r * s.r;
+  }
+  const [a, b, c] = s.p;
+  const sg = (u: [number, number], v: [number, number]) => (px - v[0]) * (u[1] - v[1]) - (u[0] - v[0]) * (py - v[1]);
+  const d1 = sg(a, b), d2 = sg(b, c), d3 = sg(c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+function pxSprite(W: number, H: number, shapes: PxShape[], outline: string, scale: number): string {
+  const g: (string | null)[] = new Array(W * H).fill(null);
+  for (const s of shapes) {
+    const b = pxBox(s);
+    const x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1]));
+    const x1 = Math.min(W - 1, Math.ceil(b[2])), y1 = Math.min(H - 1, Math.ceil(b[3]));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (pxHit(s, x + 0.5, y + 0.5)) g[y * W + x] = s.c;
+  }
+  const o = g.slice();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (g[i]) continue;
+    if ((x > 0 && g[i - 1]) || (x < W - 1 && g[i + 1]) || (y > 0 && g[i - W]) || (y < H - 1 && g[i + W])) o[i] = outline;
+  }
+  let out = "";
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const c = o[y * W + x];
+      if (!c) { x++; continue; }
+      let r = 1;
+      while (x + r < W && o[y * W + x + r] === c) r++;
+      out += `<rect x="${pxF(x * scale)}" y="${pxF(y * scale)}" width="${pxF(r * scale + 0.04)}" height="${pxF(scale + 0.04)}" fill="${c}"/>`;
+      x += r;
+    }
+  }
+  return out;
+}
+const pxCache = new Map<string, string>();
+function pxCached(key: string, make: () => string): string {
+  let v = pxCache.get(key);
+  if (v === undefined) { v = make(); pxCache.set(key, v); }
+  return v;
+}
+function pxEllipse(cx: number, cy: number, rx: number, ry: number, st: number, fill: string): string {
+  let s = "";
+  for (let y = -ry; y < ry - 1e-6; y += st) {
+    const yy = y + st / 2, w = rx * Math.sqrt(Math.max(0, 1 - (yy * yy) / (ry * ry)));
+    const wq = Math.round(w / st) * st;
+    if (wq > 0) s += `<rect x="${pxF(cx - wq)}" y="${pxF(cy + y)}" width="${pxF(2 * wq)}" height="${pxF(st + 0.04)}" fill="${fill}"/>`;
+  }
+  return s;
+}
+const pxAt = (x: number, y: number, inner: string, extra = "") => `<g transform="translate(${pxF(x)} ${pxF(y)})"${extra}>${inner}</g>`;
+const pxText = (x: number, y: number, size: number, str: string, fill: string, anchor = "start", extra = "", weight = 700) =>
+  `<text x="${pxF(x)}" y="${pxF(y)}" font-family="'Pixelify Sans',monospace" font-weight="${weight}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" shape-rendering="geometricPrecision" text-rendering="geometricPrecision"${extra}>${str}</text>`;
 
-  const speed = 22;
-  const totalWidth = 260;
-  const foxX = ((t * speed) % (totalWidth + 40)) - 20;
-  const legPhase = t * 7;
-  const bobY = Math.sin(t * 7) * 1.2;
-  const tailWag = Math.sin(t * 5) * 8;
+// Paleta do LimpAttack (a mesma da landing do jogo)
+const LA = { nav: "#0E2440", az: "#173A5F", med: "#3675B8", cla: "#9FD1F8", ceu: "#65ACE4", ama: "#FEC834", cre: "#FFF8E1", red: "#e8524a", grn: "#3fc06b" };
+const MAO = { b: "#6fae3a", s: "#5c9a32", d: "#3f6f22", l: "#94cc5c", line: "#7d33c9", mouth: "#1f3a12" };
 
-  // Pixel grid floor
-  const floorTiles = Array.from({ length: 14 }, (_, i) => i);
+// Nala de costas em pixel art, na mesma densidade de pixel do germe. A silhueta e as linhas internas seguem o sprite de
+// batalha do jogo; o sombreado é cel-shading com luz vinda de cima à esquerda. K contorno, S/D sombra, O base, L luz, C ponta da cauda
+const NALA_PAL: Record<string, string> = { K: "#3b1d10", S: "#963e12", D: "#b8561c", O: "#ef8f2c", L: "#f9ba52", C: "#fff4e2" };
+const NALA_GRID = [
+  "...........KK..................K.",
+  "...........KLKK...............KLK",
+  "...........KLLLK.............KLDK",
+  "...........KLLLLK..........KKLODK",
+  "...........KLLLOK.........KLLOODK",
+  "...........KLLLLLK........KLOOODK",
+  "...........KLLLLLLKKKKKKKKLOOODK.",
+  "...........KLLLLOOLLLLLLLLOOOODK.",
+  "............KLOOOOOOOOOOOOOOOODK.",
+  ".............KLOOOOOOOOOOOOOODK..",
+  ".............KLOOOOOOOOOOOOOODK..",
+  "....KK........KLOOOOOOOOOOOODK...",
+  "....KCK.......KLOOOOOOOOOOOODK...",
+  ".....KCK.....KOOOOOOOOOOOOOOODK..",
+  ".....KCCK...KDOOOOOOOOOOOOOOODDK.",
+  ".....KCCK....KOOOOOOOOOOOOODDDK..",
+  "....KCCCCK...KDDDDDDDDDDDDDDDDK..",
+  "...KCCCCCK...KKDDDDDDDDDDDDDDKK..",
+  "..KLCCCCCK.....KLLLLLLLOOODKK....",
+  ".KLLLCCCCK.....KLLLLLLOOODK......",
+  ".KLLLLLOOLK...KLLLLLLOOOOOLK.....",
+  ".KLLLLLOODK..KLLLLLOOOOOOOOLK....",
+  "KLLLLLOOODK.KLLLLLOOOOOOOOODK....",
+  "KLLLLOOOOODKLLLLLOOOOOOOOODK.....",
+  "KLLLOOOOOOOOLLLLOOOOOOOOOODK.....",
+  "KLLOOOOOOOOOLLLOOOOOOOOOOODK.....",
+  "KLOOOOOOOOOOLOOOOOOOOOOOODK......",
+  "KLOOOOOOOOOOOOOOOOOOOOOOODK......",
+  "KLOOOOOOOOODOOOOOOOOOOOOODK......",
+  ".KLOOOOOOODDOOOOOOOOOOOOODK......",
+  ".KLOOOOOODDDDOOOOOOOOOOODDK......",
+  "..KSDDDDDDDSKLOOOOOOOOODKDK......",
+  "...KSDDDDDSKLOOOOOOOOODKKDK......",
+  "....KSSSSSKKLOOOOOOODDKKKDDKK....",
+  ".....KKKKKKSKSSSDDDDKKDDSKSSSK...",
+  ".........KKKKKKKSSSSSSSSKKKKK....",
+  "................KKKKKKKK........."
+];
+function pxGrid(grid: string[], pal: Record<string, string>, scale: number): string {
+  let out = "";
+  grid.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x];
+      if (c === ".") { x++; continue; }
+      let r = 1;
+      while (x + r < row.length && row[x + r] === c) r++;
+      out += `<rect x="${pxF(x * scale)}" y="${pxF(y * scale)}" width="${pxF(r * scale + 0.04)}" height="${pxF(scale + 0.04)}" fill="${pal[c]}"/>`;
+      x += r;
+    }
+  });
+  return out;
+}
 
-  return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} viewBox="0 0 220 140">
-      {/* Pixel grid bg */}
-      {Array.from({ length: 28 }, (_, i) => (
-        <rect key={i} x={(i % 7) * 32} y={Math.floor(i / 7) * 35} width="1" height="1" fill="rgba(251,191,36,0.06)" />
-      ))}
-
-      {/* Floor tiles */}
-      {floorTiles.map(i => (
-        <rect key={i} x={i * 16} y={108} width="15" height="6" fill={i % 2 === 0 ? "rgba(251,191,36,0.10)" : "rgba(251,191,36,0.05)"} />
-      ))}
-      <line x1="0" y1="108" x2="220" y2="108" stroke="rgba(251,191,36,0.2)" strokeWidth="1" />
-
-      {/* Pixel fox */}
-      <g transform={`translate(${foxX}, ${96 + bobY})`}>
-        {/* Tail — behind body */}
-        <g transform={`rotate(${tailWag}, -10, 0)`} style={{ transformOrigin: "-10px 0px" }}>
-          {/* Tail base */}
-          <rect x="-20" y="-4" width="10" height="6" fill="#c2410c" />
-          {/* Tail tip (white) */}
-          <rect x="-26" y="-5" width="8" height="8" fill="#fef3c7" />
-          <rect x="-24" y="-7" width="4" height="3" fill="#fef3c7" />
-        </g>
-
-        {/* Body */}
-        <rect x="-10" y="-10" width="22" height="12" fill="#fb923c" />
-        {/* Belly */}
-        <rect x="-4" y="-6" width="10" height="8" fill="#fde68a" />
-
-        {/* Head */}
-        <rect x="6" y="-18" width="16" height="14" fill="#fb923c" />
-        {/* Ears */}
-        <rect x="7" y="-24" width="5" height="8" fill="#fb923c" />
-        <rect x="9" y="-22" width="3" height="5" fill="#fda4af" />
-        <rect x="16" y="-24" width="5" height="8" fill="#fb923c" />
-        <rect x="18" y="-22" width="3" height="5" fill="#fda4af" />
-        {/* Face mask (white) */}
-        <rect x="14" y="-12" width="9" height="8" fill="#fef3c7" />
-        {/* Eye */}
-        <rect x="8" y="-14" width="3" height="3" fill="#1c1917" />
-        <rect x="9" y="-13" width="1" height="1" fill="white" />
-        {/* Nose */}
-        <rect x="20" y="-9" width="3" height="2" fill="#1c1917" />
-
-        {/* Legs — animated */}
-        {(() => {
-          const l1 = Math.sin(legPhase) > 0 ? 4 : 0;
-          const l2 = Math.sin(legPhase) > 0 ? 0 : 4;
-          return (
-            <>
-              {/* Front legs */}
-              <rect x="4" y="2" width="4" height={6 + l1} fill="#fb923c" />
-              <rect x="10" y="2" width="4" height={6 + l2} fill="#c2410c" />
-              {/* Back legs */}
-              <rect x="-8" y="2" width="4" height={6 + l2} fill="#fb923c" />
-              <rect x="-2" y="2" width="4" height={6 + l1} fill="#c2410c" />
-              {/* Paws */}
-              <rect x="3" y={8 + l1} width="6" height="3" fill="#1c1917" />
-              <rect x="9" y={8 + l2} width="6" height="3" fill="#1c1917" />
-              <rect x="-9" y={8 + l2} width="6" height="3" fill="#1c1917" />
-              <rect x="-3" y={8 + l1} width="6" height="3" fill="#1c1917" />
-            </>
-          );
-        })()}
-      </g>
-
-      {/* Dust puff when fox moves */}
-      {[0, 1, 2].map(i => {
-        const dustX = foxX - 8 - i * 7;
-        const dustOpacity = Math.max(0, 0.35 - i * 0.12) * Math.abs(Math.sin(t * 7 + i));
-        return (
-          <g key={i} opacity={dustOpacity}>
-            <rect x={dustX} y={107} width="5" height="3" fill="rgba(251,191,36,0.5)" />
-            <rect x={dustX + 2} y={104} width="3" height="3" fill="rgba(251,191,36,0.3)" />
-          </g>
-        );
-      })}
-
-      {/* Stars in bg */}
-      {[[20,18],[180,12],[100,8],[155,30],[45,35]].map(([sx,sy],i) => (
-        <rect key={i} x={sx} y={sy} width="2" height="2"
-          fill="rgba(251,191,36,0.4)"
-          opacity={0.3 + 0.5 * Math.abs(Math.sin(t * 1.2 + i * 1.3))} />
-      ))}
-    </svg>
+// Mão Podre, inimigo do jogo: mão verde e encardida com contorno roxo, dedos com dobras e unhas sujas,
+// olhos desiguais (um de pálpebra caída) e boca torta com língua
+function maoPodreShapes(t: number): PxShape[] {
+  const sw = (i: number) => Math.sin(t * 3 + i * 1.3) * 0.45;
+  const fingers: [number, number, number, number, number][] = [
+    [6.2, 12.6, 3.8 + sw(0), 6.2, 1.5],
+    [9.2, 10.6, 8.2 + sw(1), 3.2, 1.6],
+    [12.6, 10, 12.6 + sw(2), 1.8, 1.7],
+    [16, 10.6, 17.2 + sw(3), 3.4, 1.6],
+    [18.6, 15.6, 22.2 + sw(4), 11.2, 1.7],
+  ];
+  const S: PxShape[] = [];
+  fingers.forEach(([x1, y1, x2, y2, r]) => {
+    S.push({ t: "s", x1, y1, x2, y2, r, c: MAO.b });
+    S.push({ t: "s", x1: x1 + r * 0.45, y1, x2: x2 + r * 0.45, y2: y2 + 0.6, r: r * 0.45, c: MAO.s });
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    S.push({ t: "r", x: mx - r * 0.7, y: my, w: r * 1.2, h: 0.7, c: MAO.d });
+    S.push({ t: "e", cx: x2, cy: y2 - 0.2, rx: r * 0.62, ry: r * 0.5, c: "#cfc58c" });
+  });
+  S.push(
+    { t: "e", cx: 12.6, cy: 16.2, rx: 7.8, ry: 7.4, c: MAO.b },
+    { t: "e", cx: 15.4, cy: 18.6, rx: 4.6, ry: 4, c: MAO.s },
+    { t: "e", cx: 8.4, cy: 12.6, rx: 2, ry: 1.2, c: MAO.l },
+    { t: "e", cx: 7.4, cy: 17.6, rx: 1.2, ry: 1.1, c: MAO.d },
+    { t: "e", cx: 7.2, cy: 17.3, rx: 0.5, ry: 0.5, c: MAO.l },
+    { t: "e", cx: 18.6, cy: 21, rx: 1.3, ry: 1.1, c: MAO.d },
+    { t: "e", cx: 11, cy: 22.2, rx: 0.9, ry: 0.8, c: MAO.d },
+    { t: "e", cx: 9.8, cy: 13.8, rx: 2.4, ry: 2.6, c: "#ffffff" },
+    { t: "e", cx: 15.4, cy: 14.4, rx: 1.9, ry: 2.1, c: "#fffbe0" },
+    { t: "r", x: 9.6, y: 14.2, w: 1.2, h: 1.6, c: LA.nav },
+    { t: "r", x: 15, y: 14.6, w: 1, h: 1.4, c: LA.nav },
+    { t: "r", x: 13.4, y: 12.2, w: 4, h: 1.4, c: MAO.d },
+    { t: "s", x1: 7.6, y1: 10.8, x2: 11.6, y2: 11.6, r: 0.5, c: MAO.d },
+    { t: "r", x: 9.2, y: 18.4, w: 6.6, h: 2.2, c: MAO.mouth },
+    { t: "r", x: 12.4, y: 19.6, w: 2.2, h: 1, c: "#e97d8e" },
+    { t: "r", x: 10, y: 18.4, w: 1, h: 0.9, c: "#f3f0d0" },
+    { t: "r", x: 14.2, y: 18.4, w: 1, h: 0.9, c: "#f3f0d0" },
   );
+  return S;
+}
+
+const laBubble = (r: number, s: number) => pxCached(`la-b${r}-${s}`, () => {
+  const c = r + 1.5, n = Math.ceil(2 * r + 3);
+  return pxSprite(n, n, [
+    { t: "e", cx: c, cy: c, rx: r, ry: r, c: "#d6edff" },
+    { t: "e", cx: c - r * 0.35, cy: c - r * 0.35, rx: Math.max(0.6, r * 0.28), ry: Math.max(0.6, r * 0.28), c: "#ffffff" },
+  ], LA.ceu, s);
+});
+
+// Cenário da batalha (fixo): céu, linha de árvores, chão listrado e as duas plataformas
+const laStage = () => pxCached("la-stage", () => {
+  let s = `<defs><linearGradient id="laSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${LA.cla}"/><stop offset="1" stop-color="#e6f5ff"/></linearGradient></defs>`;
+  s += `<rect x="0" y="0" width="220" height="60" fill="url(#laSky)"/>`;
+  for (let x = 0; x < 220; x += 3) {
+    const h = 5 + 3 * Math.sin(x / 9) + 2 * Math.sin(x / 4.3);
+    s += `<rect x="${x}" y="${pxF(60 - h)}" width="3.04" height="${pxF(h)}" fill="#8fc9a0"/>`;
+  }
+  s += `<rect x="0" y="58" width="220" height="82" fill="#cdeab0"/>`;
+  for (let y = 62, k = 0; y < 140; y += 4 + k * 0.6, k++) s += `<rect x="0" y="${pxF(y)}" width="220" height="1.2" fill="#bfe09f"/>`;
+  s += pxEllipse(158, 64, 38, 8, 1.5, "#7fbf6a") + pxEllipse(158, 62.6, 34, 6, 1.5, "#a6dd8c") + pxEllipse(158, 61.4, 16, 2.4, 1, "rgba(14,36,64,.18)");
+  s += pxEllipse(54, 113, 48, 10, 1.5, "#7fbf6a") + pxEllipse(54, 111.4, 43, 7.6, 1.5, "#a6dd8c") + pxEllipse(52, 110.5, 24, 3.2, 1, "rgba(14,36,64,.18)");
+  return s;
+});
+
+const laPxBox = (x: number, y: number, w: number, h: number, fill: string, border: string, shadow: string, u = 1.6) => {
+  const r = (rx: number, ry: number, rw: number, rh: number, c: string) => `<rect x="${pxF(rx)}" y="${pxF(ry)}" width="${pxF(rw)}" height="${pxF(rh)}" fill="${c}"/>`;
+  return r(x + 2 * u, y + h, w - 2 * u, u, shadow) + r(x + w, y + 2 * u, u, h - 2 * u, shadow) + r(x + w - u, y + h - u, u, u, shadow) +
+    r(x + u, y, w - 2 * u, h, border) + r(x, y + u, w, h - 2 * u, border) +
+    r(x + 2 * u, y + u, w - 4 * u, h - 2 * u, fill) + r(x + u, y + 2 * u, w - 2 * u, h - 4 * u, fill);
+};
+const laHpBar = (x: number, y: number, w: number, frac: number) => {
+  const col = frac > 0.5 ? LA.grn : frac > 0.2 ? LA.ama : LA.red;
+  return `<rect x="${x}" y="${y}" width="${w}" height="4.2" fill="${LA.az}"/><rect x="${pxF(x + 0.7)}" y="${pxF(y + 0.7)}" width="${pxF((w - 1.4) * frac)}" height="2.8" fill="${col}"/>`;
+};
+
+// LimpAttack: um turno de batalha como no jogo. A Mão Podre aparece, Nala (de costas) usa Sabão Líquido duas vezes,
+// leva um golpe de Mãos Sujas no meio e vence com higiene
+function LimpattackEffect() {
+  const { t: tr } = useLang();
+  const t = useClock();
+  const cycle = 13;
+  const p = (t % cycle) / cycle;
+
+  let s = laStage();
+  for (let k = 0; k < 2; k++) {
+    const cx = ((((240 - (t * 4 + k * 120)) % 260) + 260) % 260) - 30, cy = 12 + k * 9;
+    s += pxAt(cx, cy, `<rect x="0" y="3" width="22" height="4" fill="#ffffff"/><rect x="4" y="0" width="11" height="3" fill="#ffffff"/><rect x="13" y="1.5" width="7" height="1.5" fill="#ffffff"/>`, ` opacity=".85"`);
+  }
+
+  // HP do jogo: Mão Podre tem 80; Sabão Líquido causa 14 × 4 = 56. Nala tem 100 e leva 5 de Mãos Sujas
+  const hit1 = pxEase((p - 0.27) / 0.06), hit2 = pxEase((p - 0.71) / 0.06);
+  const enemyHp = Math.round(80 - 56 * hit1 - 24 * hit2);
+  const nalaHp = Math.round(100 - 5 * pxEase((p - 0.46) / 0.04));
+
+  // Mão Podre: entra pela direita, avança ao atacar, treme quando é atingida e afunda ao ser derrotada
+  const enter = 1 - pxEase(p / 0.07);
+  const struck = (p > 0.25 && p < 0.33) || (p > 0.69 && p < 0.77);
+  const shake = struck ? Math.sin(t * 60) * 1.6 : 0;
+  const strike = Math.sin(pxClamp((p - 0.42) / 0.06) * Math.PI) * -8;
+  const faint = pxEase((p - 0.8) / 0.08);
+  const flash = struck && Math.floor(t * 18) % 2 === 0;
+  s += `<clipPath id="laClip"><rect x="100" y="0" width="120" height="64"/></clipPath>`;
+  const mao = pxSprite(25, 26, maoPodreShapes(t), MAO.line, 1.75);
+  s += `<g clip-path="url(#laClip)">${pxAt(136 + enter * 90 + shake + strike, 18 + Math.sin(t * 2.4) * 1.2 + faint * 48, mao, ` opacity="${pxF((flash ? 0.25 : 1) * (1 - faint * 0.5))}"`)}</g>`;
+  const mx = 136 + enter * 90 + shake + strike, my = 18 + Math.sin(t * 2.4) * 1.2 + faint * 48, alive = 1 - faint;
+  for (let d = 0; d < 2; d++) {
+    const k = (t * 0.7 + d * 0.5) % 1, dx = mx + 14 + d * 12, dy = my + 40 + k * 14;
+    s += `<rect x="${pxF(dx)}" y="${pxF(dy)}" width="1.8" height="${pxF(1.8 + (k < 0.2 ? 0 : 1.2))}" fill="${MAO.b}" opacity="${pxF((1 - k) * alive)}"/>`;
+  }
+  for (let f = 0; f < 2; f++) {
+    const a = t * (3.2 + f) + f * 2.4, fx = mx + 22 + Math.cos(a) * (18 + f * 4), fy = my + 16 + Math.sin(a * 1.4) * 10;
+    const wing = Math.floor(t * 24 + f) % 2 === 0;
+    s += `<g opacity="${pxF(alive)}"><rect x="${pxF(fx)}" y="${pxF(fy)}" width="1.8" height="1.6" fill="${LA.nav}"/><rect x="${pxF(fx - (wing ? 1.2 : 0.4))}" y="${pxF(fy - 1.2)}" width="1.2" height="1" fill="#ffffff" opacity=".8"/><rect x="${pxF(fx + (wing ? 1.8 : 1.2))}" y="${pxF(fy - 1.2)}" width="1.2" height="1" fill="#ffffff" opacity=".8"/></g>`;
+  }
+
+  // Nala de costas, respirando; avança ao atacar e pisca ao levar o golpe
+  const lunge = Math.sin(pxClamp((p - 0.12) / 0.06) * Math.PI) * 5 + Math.sin(pxClamp((p - 0.56) / 0.06) * Math.PI) * 5;
+  const hurt = p > 0.45 && p < 0.5;
+  const nala = pxCached("la-nala", () => pxGrid(NALA_GRID, NALA_PAL, 1.65));
+  const breath = Math.round(Math.sin(t * 2.6) * 0.5) * 0.4;
+  s += pxAt(20 + lunge + (hurt ? Math.sin(t * 60) * 1.4 : 0), 52 + breath - lunge * 0.5, nala, ` opacity="${hurt && Math.floor(t * 18) % 2 === 0 ? ".35" : "1"}"`);
+
+  // Sabão Líquido: três bolhas em arco de Nala até a Mão Podre (duas vezes)
+  [0.13, 0.57].forEach(start => {
+    for (let i = 0; i < 3; i++) {
+      const k = pxClamp((p - start - i * 0.035) / 0.11);
+      if (k > 0 && k < 1) {
+        const x = 74 + (158 - 74) * k, y = 72 + (42 - 72) * k - Math.sin(k * Math.PI) * 18;
+        s += pxAt(x - 5, y - 5, laBubble(3 + i * 0.5, 1.5));
+      }
+    }
+  });
+  [0.27, 0.71].forEach(start => {
+    if (p > start && p < start + 0.12) {
+      const bk = pxClamp((p - start) / 0.12);
+      for (let q = 0; q < 10; q++) {
+        const an = (q * Math.PI) / 5, rr = 5 + bk * 20;
+        s += `<rect x="${pxF(158 + Math.cos(an) * rr - 1.5)}" y="${pxF(42 + Math.sin(an) * rr - 1.5)}" width="3" height="3" fill="${q % 2 ? "#ffffff" : LA.ama}" opacity="${pxF(1 - bk)}"/>`;
+      }
+      s += pxText(178, 30 - bk * 8, 7, start < 0.5 ? "-56" : "-24", LA.red, "middle", ` stroke="#ffffff" stroke-width="1.2" paint-order="stroke" opacity="${pxF(1 - bk * 0.8)}"`);
+    }
+  });
+  if (p > 0.45 && p < 0.55) s += pxText(70, 62 - pxEase((p - 0.45) / 0.1) * 8, 7, "-5", LA.red, "middle", ` stroke="#ffffff" stroke-width="1.2" paint-order="stroke"`);
+
+  // caixa da Mão Podre (canto de cima à esquerda), como a barra de HP do jogo
+  s += laPxBox(12, 17, 87, 23, LA.cre, LA.nav, LA.az);
+  s += pxText(17, 26.4, 6.6, "MÃO PODRE", LA.nav);
+  s += pxText(17, 35.6, 4.6, "HP", LA.ama, "start", ` stroke="${LA.nav}" stroke-width=".45"`);
+  s += laHpBar(27, 31.6, 42, enemyHp / 80) + pxText(94, 36.2, 6.2, `${enemyHp}/80`, LA.nav, "end", "", 500);
+
+  // caixa da Nala (meio da direita)
+  s += laPxBox(118, 74, 90, 24, LA.cre, LA.nav, LA.az);
+  s += pxText(124, 82.6, 6.6, "NALA", LA.nav);
+  s += pxText(124, 92.4, 4.6, "HP", LA.ama, "start", ` stroke="${LA.nav}" stroke-width=".45"`);
+  s += laHpBar(134, 88.4, 40, nalaHp / 100) + pxText(204, 93, 6.2, `${nalaHp}/100`, LA.nav, "end", "", 500);
+
+  // caixa de texto (embaixo à direita), com as falas do jogo digitando
+  const win = [
+    tr("Higiene é tudo!", "Hygiene is everything!"),
+  ];
+  const msgs: [number, string][] = [
+    [0, tr("Um inimigo apareceu:|Mão Podre!", "An enemy appeared:|Mão Podre!")],
+    [0.1, tr("Nala usou...|Sabão Líquido!", "Nala used...|Liquid Soap!")],
+    [0.27, tr("Causou 56 de dano.|MUITO EFICIENTE!", "Dealt 56 damage.|VERY EFFECTIVE!")],
+    [0.4, tr("Mão Podre usou...|Mãos Sujas!", "Mão Podre used...|Dirty Hands!")],
+    [0.54, tr("Nala usou...|Sabão Líquido!", "Nala used...|Liquid Soap!")],
+    [0.71, tr("Dano crítico!|Muito bem!", "Critical hit!|Well done!")],
+    [0.8, tr("E Mão Podre...|Foi derrotado!", "And Mão Podre...|Was defeated!")],
+    [0.9, win[0]],
+  ];
+  let mi = 0;
+  for (let i = 0; i < msgs.length; i++) if (p >= msgs[i][0]) mi = i;
+  const [m0, full] = msgs[mi];
+  const shown = full.slice(0, Math.round(full.length * pxClamp((p - m0) / 0.05)));
+  const [l1, l2 = ""] = shown.split("|");
+  s += laPxBox(118, 104, 90, 29, LA.nav, LA.ama, LA.med);
+  s += pxText(123, 116.6, 7.4, l1, LA.cre, "start", "", 500) + pxText(123, 127.6, 7.4, l2, LA.cre, "start", "", 500);
+  if (shown.length === full.length && Math.floor(t * 3) % 2 === 0) s += `<polygon points="200,126 205,126 202.5,129.5" fill="${LA.ama}"/>`;
+  if (p > 0.9) {
+    const k = pxEase((p - 0.9) / 0.05);
+    for (let q = 0; q < 5; q++) {
+      const sx = 40 + q * 12, sy = 50 + (q % 2) * 8, tw = Math.abs(Math.sin(t * 6 + q)) * k;
+      s += `<rect x="${pxF(sx - 0.8)}" y="${pxF(sy - 3)}" width="1.6" height="6" fill="#ffffff" opacity="${pxF(tw)}"/><rect x="${pxF(sx - 3)}" y="${pxF(sy - 0.8)}" width="6" height="1.6" fill="#ffffff" opacity="${pxF(tw)}"/>`;
+    }
+  }
+
+  return <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
 }
 
 // Benevo: pixel art crates being stacked and organized in a warehouse
