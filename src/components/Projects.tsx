@@ -877,7 +877,7 @@ const THEME: Record<string, { c: string; c2: string; on: string; f: string; w: n
   nina:        { c: "#8b5cf6", c2: "#f2600a", on: "#fff",    f: "'Baloo 2'", w: 800, ls: "-.01em", fs: .8 },
   ponte:       { c: "#f97316", c2: "#fdba74", on: "#1c0a00", f: "'Sora'", w: 800, ls: "-.04em", fs: .7 },
   benevo:      { c: "#3b82f6", c2: "#93c5fd", on: "#fff",    f: "'Shrikhand'", w: 400, ls: "0", fs: .78 },
-  limpattack:  { c: "#fbbf24", c2: "#fb923c", on: "#1c1917", f: "'Press Start 2P'", w: 400, ls: "-.02em", fs: .4 },
+  limpattack:  { c: "#fbbf24", c2: "#fb923c", on: "#1c1917", f: "'Pixelify Sans'", w: 700, ls: "0", fs: .82 },
   driblou:     { c: "#dc2626", c2: "#facc15", on: "#fff",    f: "'Big Shoulders Stencil','Big Shoulders'", w: 800, tt: "uppercase", ls: ".02em", fs: 1 },
   rafa:        { c: "#c9b79a", c2: "#f5f0e6", on: "#1c1c1c",  f: "'Cormorant Garamond',serif", w: 600, ls: ".01em", fs: 1 },
 };
