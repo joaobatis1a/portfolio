@@ -297,7 +297,7 @@ export default function Training() {
     return (
         <section id="training" className="relative flex flex-col items-center px-4 py-28">
             <div className="w-full max-w-[1100px] text-center">
-                <h2 className="font-['Jersey_10'] text-3xl leading-relaxed sm:text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
+                <h2 className="sec-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
                     <span className="text-emerald-400/40 font-light">&lt;</span>
                     {" "}{t("Trajetória", "Journey")}{" "}
                     <span className="text-emerald-400/40 font-light">/&gt;</span>
