@@ -262,7 +262,7 @@ function Skills() {
 
             {/* Title */}
             <div className="text-center mb-10">
-                <h2 className="text-4xl md:text-5xl font-bold"
+                <h2 className="sec-title text-4xl md:text-5xl"
                     style={{
                         color: "rgba(80,180,255,0.95)",
                         textShadow: "0 0 30px rgba(0,149,255,0.5), 0 0 60px rgba(0,100,255,0.2)",
