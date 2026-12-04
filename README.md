@@ -11,7 +11,7 @@ Site pessoal em uma única página, com navegação por rolagem entre as seçõe
 
 🔗 **Site no ar:** [joao-batista-portfolio.vercel.app](https://joao-batista-portfolio.vercel.app)
 
-![Seção de projetos do portfólio, com o canal do Kairos em destaque](docs/img/preview.png)
+![Hero do portfólio, com o nome João Batista Neto e os links de contato](docs/img/preview.png)
 
 ## Sobre
 
