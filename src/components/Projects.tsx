@@ -1297,7 +1297,7 @@ function Projects() {
           <div className="tv">
             {/* Aparelho */}
             <div className="set">
-              <div ref={crtRef} className="crt" tabIndex={0} role="group" aria-roledescription={t("tela", "screen")} aria-label={t("Tela principal", "Main screen")}
+              <div ref={crtRef} className="crt" style={mode === "t" && p.trailer ? { aspectRatio: "16 / 9" } : undefined} tabIndex={0} role="group" aria-roledescription={t("tela", "screen")} aria-label={t("Tela principal", "Main screen")}
                 onKeyDown={e => { if (e.key === "ArrowRight") { e.preventDefault(); go(i + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(i - 1); } }}
                 onPointerDown={e => { swipe.current = e.clientX; }}
                 onPointerUp={e => { if (swipe.current === null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 45) go(i + (dx < 0 ? 1 : -1)); }}
