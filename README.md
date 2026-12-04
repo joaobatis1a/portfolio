@@ -1,65 +1,57 @@
-<div align="center">
+# Portfólio de João Batista Neto
 
-# João Batista Neto · Portfólio
+**Site pessoal de uma página, com projetos apresentados como canais de TV** · React · TypeScript · Vite
 
-**Desenvolvedor Front-End** · React · Next.js · TypeScript
-
-[![Demo ao vivo](https://img.shields.io/badge/demo-online-22c55e?style=flat-square)](https://joao-batista-portfolio.vercel.app)
-[![React](https://img.shields.io/badge/React-19-06b6d4?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![Site no ar](https://img.shields.io/badge/site-online-FBBF24?style=flat-square)](https://joao-batista-portfolio.vercel.app)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-3675B8?style=flat-square)](LICENSE)
 
-</div>
+Site pessoal em uma única página, com navegação por rolagem entre as seções. Ele serve para quem quer conhecer meus projetos, minha formação e entrar em contato comigo. O visual segue uma identidade de console, e cada projeto ganha o próprio canal, com cor e fonte próprias.
 
-```
-$ whoami
-João Batista Neto — Front-End Developer, Paulista/PE
-$ cat sobre.txt
-Construo a aplicação inteira: layout no Figma, componentização, consumo de
-API e interface responsiva, do zero até a produção.
-$ ./projetos.sh --status
-P.O.N.T.E   1º lugar   ██████████ concluído
-Limpattack  1º lugar   ██████████ concluído
-Benevo      2º lugar   ██████████ concluído
-```
+🔗 **Site no ar:** [joao-batista-portfolio.vercel.app](https://joao-batista-portfolio.vercel.app)
 
-<div align="center">
-  <img src="docs/img/preview.png" alt="Captura de tela do portfólio de João Batista" width="100%">
-</div>
+![Seção de projetos do portfólio, com o canal do Kairos em destaque](docs/img/preview.png)
 
-🔗 **Demo:** [joao-batista-portfolio.vercel.app](https://joao-batista-portfolio.vercel.app)
+## Sobre
 
----
+- Seis seções: Sobre, Habilidades, Projetos, Frontista, Trajetória e Contato.
+- Treze projetos, cada um em um canal de TV. Ao trocar de canal, a tela mostra a animação do projeto ou o trailer, quando existe.
+- Cada canal tem a stack, o papel no projeto e os links para a demo e o código.
+- Textos em português e inglês, com troca no cabeçalho.
+- A seção Trajetória mostra a formação como um mapa de fases. Os certificados abrem em tela cheia.
+- Um botão de voltar ao topo leva a página para cima com um efeito de estrelas.
 
-## ✨ Sobre o projeto
+## Detalhes específicos
 
-Site pessoal em single-page, com navegação por scroll suave entre seções, construído do zero com React + TypeScript. O visual segue uma identidade "terminal/console" (verde/ciano sobre fundo escuro), com efeitos de digitação, scanlines, partículas e cards com resposta 3D ao movimento do mouse.
+### Navegação entre projetos
 
-## 🧩 Seções
+- No computador, use as setas ou os botões de canal. Com o teclado, as setas esquerda e direita também trocam de canal.
+- No celular, deslize o dedo sobre a tela do canal.
+- Os canais aparecem na parede ao lado. Clique em um para abri-lo.
 
-- **Início** — hero com animação de digitação (`react-type-animation`)
-- **Sobre** — terminal interativo que "inicializa" e revela informações pessoais
-- **Habilidades** — grade de tecnologias por categoria (linguagens, frameworks, ferramentas)
-- **Projetos** — mapa interativo com os projetos desenvolvidos, trailers e links para código/demo
-- **Criação (Frontista)** — destaque de projeto autoral com efeitos visuais avançados
-- **Formação** — linha do tempo da trajetória acadêmica e técnica
-- **Experiência** — ficha de missão estilo "documento confidencial", com carimbo animado de conclusão
-- **Contato** — cards de contato (e-mail, GitHub, LinkedIn, etc.)
+### Trailer
 
-## 🛠️ Stack
+- Só o LimpAttack tem trailer por enquanto. Os outros canais mostram "Trailer em breve".
+- A tela do trailer usa a proporção 16:9 do vídeo, para o vídeo ocupar a tela inteira.
 
-- **[React 19](https://react.dev/)** + **[TypeScript](https://www.typescriptlang.org/)**
-- **[Vite](https://vite.dev/)** — build tool e dev server
-- **[Tailwind CSS v4](https://tailwindcss.com/)** — estilização utilitária
-- **[react-scroll](https://www.npmjs.com/package/react-scroll)** — navegação suave entre seções
-- **[react-type-animation](https://www.npmjs.com/package/react-type-animation)** — efeito de digitação
-- **ESLint** — padronização e qualidade de código
+## Stack
 
-## 🚀 Como rodar
+- **[React](https://react.dev)** 19: interface em componentes, com um arquivo por seção.
+- **[TypeScript](https://www.typescriptlang.org)**: tipagem do projeto inteiro.
+- **[Vite](https://vite.dev)**: servidor de desenvolvimento e build.
+- **[Tailwind CSS](https://tailwindcss.com)** 4: estilo, pelo plugin do Vite.
+- **[react-scroll](https://github.com/fisshy/react-scroll)**: rolagem suave entre as seções.
+- **[react-type-animation](https://github.com/formium/react-type-animation)**: efeito de digitação.
 
-Pré-requisitos: Node.js 18 ou superior e npm.
+Sem backend e sem banco de dados: o conteúdo fica em arquivos TypeScript dentro de `src/data`.
+
+## Requisitos
+
+- Node.js 24 (testado com 24.16.0)
+- npm 11 (testado com 11.13.0)
+
+## Como rodar localmente
 
 ```bash
 git clone https://github.com/joaobatis1a/portfolio.git
@@ -68,56 +60,50 @@ npm install
 npm run dev
 ```
 
-Acesse `http://localhost:5173`.
+Abra o endereço que o Vite mostrar no terminal (por padrão, http://localhost:5173).
 
-### Outros comandos
+## Build / deploy
 
 ```bash
-npm run build     # gera o build de produção em /dist
-npm run preview   # pré-visualiza o build de produção localmente
-npm run lint      # roda o ESLint
+npm run build
+npm run preview
 ```
 
-## 📦 Deploy
+O build roda `tsc -b` e depois `vite build`. O resultado vai para `dist/`, que não deve ir para o Git (a pasta já está no `.gitignore`). O `npm run preview` sobe esse build em http://localhost:4173.
 
-O projeto está pronto para deploy em qualquer plataforma que suporte builds Vite/estáticos, como [Vercel](https://vercel.com) ou [Netlify](https://netlify.com):
-
-1. Conecte o repositório na plataforma escolhida
-2. Build command: `npm run build`
-3. Output directory: `dist`
-4. Deploy automático a cada `git push` na branch `main`
-
-## 📁 Estrutura
+## Estrutura
 
 ```
-src/
-├── components/
-│   ├── Hero.tsx
-│   ├── About.tsx
-│   ├── Skills.tsx
-│   ├── Projects.tsx
-│   ├── Frontista.tsx
-│   ├── Training.tsx
-│   ├── Experience.tsx
-│   ├── Contact.tsx
-│   ├── Navbar.tsx
-│   ├── Footer.tsx
-│   ├── BackToTop.tsx
-│   └── StarBackground.tsx
-├── App.tsx
-├── main.tsx
-└── index.css
+portfolio/
+├── docs/img/        # captura de tela usada neste README
+├── public/          # logos, certificados, fotos e o trailer do LimpAttack
+├── src/
+│   ├── components/  # uma seção por arquivo (Hero, About, Projects, Training...)
+│   ├── data/        # projetos e conteúdo da seção Frontista
+│   └── i18n/        # textos em português e inglês
+├── index.html       # título, fontes e metatags
+└── vite.config.ts   # plugins de React e Tailwind
 ```
 
-## 👤 Autor
+## Status do desenvolvimento
+
+- ✅ Seções, troca de idioma e canais dos treze projetos
+- ✅ Trailer do LimpAttack no canal
+- 🚧 Trailers dos demais projetos
+
+## Créditos
+
+- **Fontes:** Google Fonts (Bebas Neue, Poppins, Pixelify Sans, Silkscreen, Jersey 10, Cormorant Garamond, Big Shoulders, entre outras).
+
+## Autor
 
 **João Batista Neto**
-Desenvolvedor Front-End · Estudante de ADS — Centro Universitário UNIFAFIRE
+Desenvolvedor Front-End
 
 - GitHub: [@joaobatis1a](https://github.com/joaobatis1a)
 - LinkedIn: [joao-batista-silva-neto](https://linkedin.com/in/joao-batista-silva-neto)
 - E-mail: [profissionalba1is1a@gmail.com](mailto:profissionalba1is1a@gmail.com)
 
-## 📄 Licença
+## Licença
 
-Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE) para mais detalhes.
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
