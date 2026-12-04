@@ -1306,7 +1306,7 @@ function Projects() {
                   {mode === "a"
                     ? <ProjectMotion id={p.id} fps={screenFps} bare />
                     : p.trailer
-                      ? <video src={p.trailer} controls playsInline preload="metadata" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", background: "#000" }} />
+                      ? <video src={p.trailer} controls playsInline preload="metadata" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", background: "#000" }} />
                       : <div className="trl"><div><b>{t("TRAILER EM BREVE", "TRAILER COMING SOON")}</b><small>{t(`O vídeo de ${p.name} entra aqui`, `${p.name}'s video goes here`)}</small></div></div>}
                 </div>
                 <div className="glass" />
