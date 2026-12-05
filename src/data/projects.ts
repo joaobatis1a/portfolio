@@ -215,7 +215,7 @@ export const UNLOCKED: UnlockedProjectData[] = [
     stack: ["React", "TypeScript", "MapLibre GL", "deck.gl", "Supabase", "Playwright"],
     github: "https://github.com/joaobatis1a/confluencia",
     demo: "https://confluencia-liart.vercel.app/",
-    trailer: null,
+    trailer: "/trailer_confluencia.mp4",
     award: null,
     island: "team", logo: "/logos/projects/confluencia.png",
     mx: 400, my: 320,
