@@ -168,14 +168,7 @@ function person(o: Person, pose: Pose = "idle", f = 0, face: "n" | "happy" | "bl
     return S;
   }, ["#f2939a", "#9c3b4a", "#e06a7a", "#f3b73a", HL]);
 }
-const SUN = "#f3b73a", PINK = "#f07fa0", NAVY = "#2c4a78";
-const MOLETOM = () => spr("moletom", 20, 19, () => [
-  { t: "s", x1: 5, y1: 6, x2: 2.4, y2: 15.5, r: 2.2, c: SUN }, { t: "s", x1: 15, y1: 6, x2: 17.6, y2: 15.5, r: 2.2, c: SUN },
-  { t: "r", x: 4, y: 5, w: 12, h: 12, c: SUN }, { t: "e", cx: 10, cy: 6, rx: 6.4, ry: 2.6, c: SUN }, { t: "e", cx: 10, cy: 3.4, rx: 4.2, ry: 3, c: SUN },
-  { t: "r", x: 7, y: 5, w: 6, h: 1, c: "#d39424" }, { t: "r", x: 9.5, y: 5, w: 1, h: 11, c: "#d39424" },
-  { t: "p", p: [[5, 11], [15, 11], [13.5, 15]], c: "#e6a62c" }, { t: "p", p: [[5, 11], [6.5, 15], [13.5, 15]], c: "#e6a62c" }, { t: "r", x: 9.5, y: 11, w: 1, h: 4, c: "#d39424" },
-  { t: "r", x: 4, y: 16, w: 12, h: 1, c: "#d39424" }, { t: "r", x: 1, y: 16, w: 3, h: 1, c: "#d39424" }, { t: "r", x: 16, y: 16, w: 3, h: 1, c: "#d39424" },
-], ["#e6a62c", "#d39424"]);
+const SUN = "#f3b73a", PINK = "#f07fa0";
 const VESTIDO = () => spr("vestido", 18, 21, () => {
   const S: Shape[] = [{ t: "r", x: 5, y: 0, w: 2, h: 4, c: PINK }, { t: "r", x: 11, y: 0, w: 2, h: 4, c: PINK }, { t: "r", x: 4, y: 4, w: 10, h: 5, c: PINK },
     { t: "r", x: 4, y: 3, w: 3, h: 1, c: PINK }, { t: "r", x: 11, y: 3, w: 3, h: 1, c: PINK },
@@ -185,25 +178,15 @@ const VESTIDO = () => spr("vestido", 18, 21, () => {
   [[6, 13], [11, 12], [8, 16], [13, 15], [4, 17], [10, 18], [6, 5], [11, 6], [15, 18], [3, 14]].forEach(([x, y], i) => S.push({ t: "r", x, y, w: 1, h: 1, c: i % 3 ? WHITE : "#ffe08a" }));
   return S;
 }, ["#f3d36b", "#e5687c", "#ffe08a", "#f8b3c6"]);
-const CAMISETA = () => spr("camiseta", 20, 17, () => {
-  const S: Shape[] = [{ t: "p", p: [[6, 1], [0.4, 5.4], [3.6, 9.4]], c: NAVY }, { t: "p", p: [[6, 1], [3.6, 9.4], [6, 7.6]], c: NAVY },
-    { t: "p", p: [[14, 1], [19.6, 5.4], [16.4, 9.4]], c: NAVY }, { t: "p", p: [[14, 1], [16.4, 9.4], [14, 7.6]], c: NAVY },
-    { t: "r", x: 5, y: 1, w: 10, h: 15, c: "#f4efe4" }, { t: "e", cx: 10, cy: 1, rx: 2.8, ry: 1.8, c: NAVY }, { t: "e", cx: 10, cy: 0.6, rx: 1.8, ry: 1.2, c: "#cfc6b4" }];
-  [4, 7, 10, 13].forEach(y => S.push({ t: "r", x: 5, y, w: 10, h: 1, c: "#3d6aa8" }));
-  S.push({ t: "r", x: 5, y: 15, w: 10, h: 1, c: NAVY }, { t: "r", x: 10, y: 5, w: 4, h: 4, c: "#f4efe4" }, { t: "r", x: 10, y: 5, w: 4, h: 1, c: "#e2dccd" });
-  [[11, 6], [13, 6], [11, 7], [12, 7], [13, 7], [12, 8]].forEach(([x, y]) => S.push({ t: "r", x, y, w: 1, h: 1, c: "#e04d63" }));
-  return S;
-}, ["#3d6aa8", "#cfc6b4", "#e04d63", "#e2dccd"]);
 const CORACAO = () => spr("coracao", 7, 6, () => [{ t: "e", cx: 2, cy: 2, rx: 1.9, ry: 1.9, c: "#ec5a70" }, { t: "e", cx: 5, cy: 2, rx: 1.9, ry: 1.9, c: "#ec5a70" },
   { t: "p", p: [[0, 2.4], [7, 2.4], [3.5, 6]], c: "#ec5a70" }]);
-const VASO = (flor: string) => spr("vaso" + flor, 8, 8, () => [{ t: "e", cx: 2, cy: 2.4, rx: 1.6, ry: 1.6, c: flor }, { t: "e", cx: 5.6, cy: 1.8, rx: 1.6, ry: 1.6, c: flor },
-  { t: "e", cx: 4, cy: 3.6, rx: 1.4, ry: 1.4, c: flor }, { t: "r", x: 1, y: 3.6, w: 6, h: 1.4, c: "#5aa140" }, { t: "r", x: 1.4, y: 5, w: 5.2, h: 3, c: "#c8643f" }, { t: "r", x: 3, y: 1, w: 1, h: 1, c: WHITE }]);
 const PASSARO = (f: number) => spr("ave" + f, 7, 5, () => [{ t: "e", cx: 3.5, cy: 3, rx: 2.4, ry: 1.4, c: "#3a3550" },
   f ? { t: "p", p: [[2, 3], [5, 3], [1, 0]], c: "#3a3550" } : { t: "p", p: [[2, 3], [5, 3], [3, 5]], c: "#3a3550" }, { t: "r", x: 5.6, y: 2.4, w: 1, h: 1, c: SUN }], [SUN]);
 
 /* cenário fixo: céu do entardecer, sobrados do Recife Antigo, rua de pedra, poste e roldanas */
 let STAGE: HTMLCanvasElement | null = null;
 const L0: [number, number] = [36, 23], L1: [number, number] = [96, 23], GAP0 = 35, GAP1 = 101;
+const HOLD_Y = 13; // altura do vestido nas mãos da Carla, sempre acima do peitoril (y 36)
 function stage() {
   if (STAGE) return STAGE;
   const cv = document.createElement("canvas");
@@ -279,13 +262,12 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
   for (let x = L0[0]; x <= L1[0]; x++) { const u = (x - L0[0]) / (L1[0] - L0[0]); px(x, R(lineY(u)), 1, 1, "#f4ede0"); px(x, L0[1] - 2, 1, 1, "#d8cfc4"); }
   const moving = p > 0.18 && p < 0.5, grab = seg(p, 0.5, 0.56), picked = p > 0.56;
   G.save(); G.beginPath(); G.rect(GAP0, 0, GAP1 - GAP0, CH); G.clip();
-  ([[CAMISETA(), -0.2], [MOLETOM(), 0.24], [VESTIDO(), 0.5]] as [HTMLCanvasElement, number][]).forEach(([s, s0], i) => {
-    const u = s0 + shift;
-    if (u < -0.3 || (i === 2 && grab > 0)) return;
-    const sway = Math.sin(t * 2.2 + i) * 0.6 + (moving ? -1.2 : 0), x = L0[0] + (L1[0] - L0[0]) * u, y = lineY(cl(u));
+  const dressU = 0.5 + shift;
+  if (grab <= 0) {
+    const sway = Math.sin(t * 2.2) * 0.6 + (moving ? -1.2 : 0), x = L0[0] + (L1[0] - L0[0]) * dressU, y = lineY(cl(dressU));
     px(x - 3, y, 1, 2, "#c89a5a"); px(x + 2, y, 1, 2, "#c89a5a");
-    put(s, x - s.width / 2 + sway, y + 1);
-  });
+    put(VESTIDO(), x - VESTIDO().width / 2 + sway, y + 1);
+  }
   G.restore();
   [0.5, 0.58].forEach((u, i) => {
     const fl = seg(p, 0.17 + i * 0.02, 0.3 + i * 0.02), x = L0[0] + (L1[0] - L0[0]) * u + fl * 50, y = L0[1] - 6 - fl * 30 - Math.sin(fl * 3) * 3;
@@ -302,16 +284,24 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
     G.restore();
   }
   if (grab > 0 && grab < 1) {
-    const k = eio(grab), x = 91 + (114 - 91) * k, y = lineY(0.92) + 1 + (28 - lineY(0.92) - 1) * k - Math.sin(k * PI) * 8;
+    const k = eio(grab), x = 91 + (114 - 91) * k, y = lineY(0.92) + 1 + (HOLD_Y - lineY(0.92) - 1) * k - Math.sin(k * PI) * 8;
     put(VESTIDO(), x - 9, y);
   }
-  if (picked) put(VESTIDO(), 105, 28 + R(Math.sin(t * 3) * 0.5));
+  if (picked) put(VESTIDO(), 105, HOLD_Y + R(Math.sin(t * 3) * 0.5));
   px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
   px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
-  put(VASO("#e5485f"), 6, 29); put(VASO("#f3b73a"), 120, 29);
+  // corações voam da Ana até a Carla; ao chegar, estouram em faíscas
   const heart = CORACAO();
-  if (p > 0.56 && p < 0.7) for (let h = 0; h < 3; h++) { const v = seg(p, 0.56 + h * 0.03, 0.66 + h * 0.03); put(heart, 118 + h * 3 + Math.sin(v * 7) * 2, 14 - v * 12, false, 1 - v); }
-  if (p > 0.78 && p < 0.96) for (let h = 0; h < 3; h++) { const u = 1 - seg(p, 0.78 + h * 0.04, 0.9 + h * 0.04); if (u > 0 && u < 1) put(heart, L0[0] + (L1[0] - L0[0]) * u - 3, lineY(u) - 9, false, 0.9); }
+  for (let h = 0; h < 3; h++) {
+    const a = 0.74 + h * 0.03, v = seg(p, 0.6 + h * 0.03, a);
+    if (v > 0 && v < 1) put(heart, 30 + 80 * v, 12 - 2 * v - Math.sin(v * PI) * 8, false, 1);
+    const b = seg(p, a, a + 0.08);
+    if (b > 0 && b < 1) {
+      G.globalAlpha = 1 - b;
+      for (let k = 0; k < 8; k++) { const ang = (k * PI) / 4, r = 1.5 + 5 * eo(b); px(114 + Math.cos(ang) * r, 9 + Math.sin(ang) * r * 0.8, 1, 1, k % 2 ? "#ffe08a" : "#ec5a70"); }
+      G.globalAlpha = 1;
+    }
+  }
 
   const fade = Math.max(seg(p, 0.965, 1), 1 - seg(p, 0, 0.03));
   if (fade > 0) { G.globalAlpha = fade; px(0, 0, CW, CH, "#24345f"); G.globalAlpha = 1; }
