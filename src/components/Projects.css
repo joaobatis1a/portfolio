@@ -122,3 +122,9 @@
 @media(prefers-reduced-motion:reduce){.pw *,.pw *::before,.pw *::after{transition-duration:.01ms!important;animation:none!important}}
 @container (min-width:860px){.pw .wall[data-page="0"] [data-pg]:not([data-pg="0"]){display:none}.pw .wall[data-page="1"] [data-pg]:not([data-pg="1"]){display:none}.pw .wall[data-page="2"] [data-pg]:not([data-pg="2"]){display:none}}
 .pw h2.pw-title{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:1;padding-bottom:.08em}
+/* texto do case: uma caixa só, com parágrafos e tópicos dentro */
+.pw .cbox{margin:8px 0 2px;padding:14px 16px;border-left:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,transparent);font-size:14px;line-height:1.7;color:rgba(228,232,236,.92);max-width:66ch}
+.pw .cbox p{margin:0 0 8px;padding:0;border:0;background:none;transform:none;font-size:inherit;line-height:inherit;color:inherit;max-width:none}
+.pw .cbox ul{margin:4px 0 10px;padding-left:18px;list-style:disc}
+.pw .cbox li::marker{color:var(--c)}
+.pw .cbox li{margin:0 0 6px;font-size:inherit;line-height:inherit}
