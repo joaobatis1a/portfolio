@@ -258,7 +258,7 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
   if (lit > 0) { G.globalAlpha = lit; px(106, 18, 16, 18, "#ffcf7a"); px(106, 30, 16, 6, "#f3b25f"); px(113, 18, 2, 12, "#f0bb66"); G.globalAlpha = 1; }
 
   // varal de roldana: a linha de baixo faz barriga e leva as peças presas com prendedor
-  const shift = 0.42 * eio(seg(p, 0.18, 0.5)), lineY = (u: number) => L0[1] + Math.sin(PI * u) * 4;
+  const shift = 0.3 * eio(seg(p, 0.18, 0.5)), lineY = (u: number) => L0[1] + Math.sin(PI * u) * 4;
   for (let x = L0[0]; x <= L1[0]; x++) { const u = (x - L0[0]) / (L1[0] - L0[0]); px(x, R(lineY(u)), 1, 1, "#f4ede0"); px(x, L0[1] - 2, 1, 1, "#d8cfc4"); }
   const moving = p > 0.18 && p < 0.5, grab = seg(p, 0.5, 0.56), picked = p > 0.56;
   G.save(); G.beginPath(); G.rect(GAP0, 0, GAP1 - GAP0, CH); G.clip();
@@ -283,20 +283,19 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
     put(person(CARLA, cPose, 0, picked ? "happy" : "n"), 103, 9 + (1 - cUp) * 8, cPose === "wave", cUp);
     G.restore();
   }
+  // peitoris primeiro: o vestido na mão da Carla fica por cima deles, não some atrás
+  px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
+  px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
   if (grab > 0 && grab < 1) {
-    // o vestido sai do varal e chega à janela só pelo lado de fora da fachada, sem atravessar a casa
-    const k = eio(grab), x = 80 + 18 * k, y = lineY(0.92) + 1 + (HOLD_Y - lineY(0.92) - 1) * k - Math.sin(k * PI) * 8;
-    G.save(); G.beginPath(); G.rect(GAP0, 0, 98 - GAP0, CH); G.clip();
+    // o vestido sai do varal inteiro, sem ser cortado, e vai até as mãos da Carla na frente da janela
+    const k = eio(grab), x = 75 + 23 * k, y = lineY(0.8) + 1 + (HOLD_Y - lineY(0.8) - 1) * k - Math.sin(k * PI) * 8;
     put(VESTIDO(), x, y);
-    G.restore();
   }
-  if (picked) { // recortado acima da porta amarela (y 48) para o contorno escuro da barra não encostar nela
+  if (grab >= 1) { // recortado acima da porta amarela (y 48) para o contorno escuro da barra não encostar nela
     G.save(); G.beginPath(); G.rect(98, 0, 32, 47); G.clip();
     put(VESTIDO(), 98, HOLD_Y + R(Math.sin(t * 3) * 0.5));
     G.restore();
   }
-  px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
-  px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
   // corações saem da Carla e voam até a Ana; ao chegar, estouram em faíscas
   const heart = CORACAO();
   for (let h = 0; h < 3; h++) {
