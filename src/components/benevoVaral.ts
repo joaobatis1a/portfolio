@@ -183,10 +183,17 @@ const CORACAO = () => spr("coracao", 7, 6, () => [{ t: "e", cx: 2, cy: 2, rx: 1.
 const PASSARO = (f: number) => spr("ave" + f, 7, 5, () => [{ t: "e", cx: 3.5, cy: 3, rx: 2.4, ry: 1.4, c: "#3a3550" },
   f ? { t: "p", p: [[2, 3], [5, 3], [1, 0]], c: "#3a3550" } : { t: "p", p: [[2, 3], [5, 3], [3, 5]], c: "#3a3550" }, { t: "r", x: 5.6, y: 2.4, w: 1, h: 1, c: SUN }], [SUN]);
 
+// vestido pequeno pendurado na mão da Carla, na altura do peito: mesma silhueta do vestido do varal
+const VESTIDO_PEQ = () => spr("vestidoPeq", 10, 8, () => [
+  { t: "r", x: 2, y: 0, w: 1, h: 2, c: PINK }, { t: "r", x: 7, y: 0, w: 1, h: 2, c: PINK },
+  { t: "r", x: 2, y: 2, w: 6, h: 2, c: PINK }, { t: "r", x: 2, y: 3, w: 6, h: 1, c: "#f3b73a" },
+  { t: "p", p: [[2, 4], [8, 4], [9.6, 8], [0.4, 8]], c: PINK },
+  { t: "r", x: 4, y: 5, w: 1, h: 1, c: WHITE }, { t: "r", x: 6, y: 6, w: 1, h: 1, c: WHITE }, { t: "r", x: 2, y: 7, w: 1, h: 1, c: WHITE },
+], ["#f3b73a"]);
+
 /* cenário fixo: céu do entardecer, sobrados do Recife Antigo, rua de pedra, poste e roldanas */
 let STAGE: HTMLCanvasElement | null = null;
 const L0: [number, number] = [36, 23], L1: [number, number] = [96, 23], GAP0 = 35, GAP1 = 101;
-const HOLD_Y = 31; // vestido seguro na frente do peito da Carla, logo abaixo do rosto (rosto ~y 18-31)
 function stage() {
   if (STAGE) return STAGE;
   const cv = document.createElement("canvas");
@@ -277,25 +284,28 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
   // Ana e Carla nas janelas
   const anaPose: Pose = moving ? "pull" : p > 0.66 ? "wave" : "idle", anaFace = p > 0.52 ? "happy" : t % 3.3 < 0.14 ? "blink" : "n";
   put(person(ANA, anaPose, Math.floor(t * 6) % 2, anaFace), 8, 13);
+  // o vestido entra pela janela da Carla e some atrás dela: nunca passa por cima da fachada
+  if (grab > 0 && grab < 1) {
+    const k = eio(grab), x = 75 + 25 * k, y = lineY(0.8) + 1 + (18 - lineY(0.8) - 1) * k - Math.sin(k * PI) * 6;
+    G.save(); G.beginPath(); G.rect(GAP0, 0, 98 - GAP0, CH); G.rect(104, 13, 20, 23); G.clip();
+    put(VESTIDO(), x, y);
+    G.restore();
+  }
   const cUp = eo(seg(p, 0.1, 0.15)), cPose: Pose = picked ? "hold" : p > 0.5 && p < 0.56 ? "wave" : "idle";
   if (cUp > 0) {
     G.save(); G.beginPath(); G.rect(98, 0, 32, 36); G.clip();
     put(person(CARLA, cPose, 0, picked ? "happy" : "n"), 103, 9 + (1 - cUp) * 8, cPose === "wave", cUp);
     G.restore();
   }
-  // peitoris primeiro: o vestido na mão da Carla fica por cima deles, não some atrás
-  px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
-  px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
-  if (grab > 0 && grab < 1) {
-    // o vestido sai do varal inteiro, sem ser cortado, e vai até as mãos da Carla na frente da janela
-    const k = eio(grab), x = 75 + 23 * k, y = lineY(0.8) + 1 + (HOLD_Y - lineY(0.8) - 1) * k - Math.sin(k * PI) * 8;
-    put(VESTIDO(), x, y);
-  }
-  if (grab >= 1) { // recortado acima da porta amarela (y 48) para o contorno escuro da barra não encostar nela
-    G.save(); G.beginPath(); G.rect(98, 0, 32, 47); G.clip();
-    put(VESTIDO(), 98, HOLD_Y + R(Math.sin(t * 3) * 0.5));
+  if (grab >= 1) { // a Carla segura o vestido pequeno junto ao peito, sempre dentro da janela
+    G.save(); G.beginPath(); G.rect(104, 13, 20, 23); G.clip();
+    put(VESTIDO_PEQ(), 106, 28, false, seg(p, 0.56, 0.6));
     G.restore();
   }
+
+  // peitoris
+  px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
+  px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
   // corações saem da Carla e voam até a Ana; ao chegar, estouram em faíscas
   const heart = CORACAO();
   for (let h = 0; h < 3; h++) {
