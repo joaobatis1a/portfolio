@@ -90,9 +90,9 @@ function Headline({ inView }: { inView: boolean }) {
 }
 
 const AWARDS = [
-    { name: "Limpattack", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/limpattack.png", size: 92, glow: "rgba(80,140,255,.4)", d: 7, dl: 0, cd: 5.3, cl: -1.1, round: true },
+    { name: "Limpattack", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/limpattack.png", size: 92, glow: "rgba(80,140,255,.4)", d: 7, dl: 0, cd: 5.3, cl: -1.1, round: false },
     { name: "P.O.N.T.E", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/ponte.png", size: 108, glow: "rgba(255,120,60,.36)", d: 8.5, dl: -2.2, cd: 6.2, cl: -3.4, round: false },
-    { name: "Benevo", pos: { pt: "2º", en: "2nd" }, logo: "/logos/projects/benevo.svg", size: 92, glow: "rgba(120,170,255,.38)", d: 6.4, dl: -4, cd: 4.8, cl: -2.2, round: false },
+    { name: "Benevo", pos: { pt: "2º", en: "2nd" }, logo: "/logos/projects/benevo.png", size: 92, glow: "rgba(120,170,255,.38)", d: 6.4, dl: -4, cd: 4.8, cl: -2.2, round: true },
 ];
 
 function About() {
