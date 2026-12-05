@@ -186,7 +186,7 @@ const PASSARO = (f: number) => spr("ave" + f, 7, 5, () => [{ t: "e", cx: 3.5, cy
 /* cenário fixo: céu do entardecer, sobrados do Recife Antigo, rua de pedra, poste e roldanas */
 let STAGE: HTMLCanvasElement | null = null;
 const L0: [number, number] = [36, 23], L1: [number, number] = [96, 23], GAP0 = 35, GAP1 = 101;
-const HOLD_Y = 13; // altura do vestido nas mãos da Carla, sempre acima do peitoril (y 36)
+const HOLD_Y = 31; // vestido seguro na frente do peito da Carla, logo abaixo do rosto (rosto ~y 18-31)
 function stage() {
   if (STAGE) return STAGE;
   const cv = document.createElement("canvas");
@@ -203,13 +203,19 @@ function stage() {
   ell(52, 36, 2.4, 2.4, "#5a4a86"); px(51.5, 31, 1, 3, "#5a4a86"); ell(72.5, 34, 2, 2, "#5a4a86"); px(72, 30, 1, 3, "#5a4a86");
   // sobrado rosa (Ana)
   px(0, 6, 35, CH, "#e98fa4"); px(0, 6, 37, 3, "#c96f86"); px(0, 4, 33, 2, "#f4b3c2"); for (let x = 1; x < 34; x += 4) px(x, 9, 2, 2, "#c96f86");
+  for (let y = 12; y < 56; y += 5) px(0, y, 30, 1, "#f2a2b6"); for (let x = 7; x < 30; x += 7) px(x, 12, 1, 44, "#d77c94");
+  px(29, 6, 6, CH, "#d07088"); px(0, 66, 35, 2, "#d07088");
   px(8, 15, 22, 24, "#f4e3cc"); px(11, 18, 16, 18, "#ffcf7a"); px(11, 30, 16, 6, "#f3b25f"); px(18, 18, 2, 12, "#f0bb66");
+  px(11, 26, 16, 1, "#f3b25f"); px(12, 19, 2, 5, "#fff3c4"); px(20, 27, 2, 3, "#fff3c4"); px(7, 33, 24, 2, "#c96f86");
   [[4, 17], [29, 17]].forEach(([x, y]) => { px(x, y, 5, 20, "#3f9a7a"); for (let yy = y + 2; yy < y + 19; yy += 2) px(x + 1, yy, 3, 1, "#2f7a60"); });
   px(10, 48, 18, 18, "#f4e3cc"); px(11, 49, 16, 16, "#3f9a7a"); for (let yy = 51; yy < 64; yy += 2) px(12, yy, 14, 1, "#2f7a60"); px(18.5, 49, 1, 16, "#2f7a60");
   px(7, 64, 24, 2, "#2b2b3a"); for (let x = 8; x < 30; x += 3) px(x, 60, 1, 4, "#2b2b3a"); px(7, 59, 24, 1, "#2b2b3a");
   // sobrado azul (Carla)
   px(97, 6, 35, CH, "#7fb6e0"); px(95, 6, 37, 3, "#5f97c4"); px(99, 4, 33, 2, "#a9d1ef"); for (let x = 98; x < CW; x += 4) px(x, 9, 2, 2, "#5f97c4");
+  for (let y = 12; y < 56; y += 5) px(100, y, 30, 1, "#94c6ea"); for (let x = 104; x < CW; x += 7) px(x, 12, 1, 44, "#6aa5d4");
+  px(97, 6, 3, CH, "#6aa5d4"); px(127, 6, 5, CH, "#5f97c4"); px(97, 66, 35, 2, "#5f97c4");
   px(104, 15, 20, 24, "#f4e3cc"); px(106, 18, 16, 18, "#2c3a5a");
+  px(108, 20, 2, 5, "#5f7fb0"); px(118, 27, 2, 4, "#5f7fb0"); px(106, 30, 16, 1, "#7fb6e0"); px(104, 33, 20, 2, "#5f97c4");
   [[100, 17], [123, 17]].forEach(([x, y]) => { px(x, y, 5, 20, "#f3b73a"); for (let yy = y + 2; yy < y + 19; yy += 2) px(x + 1, yy, 3, 1, "#d99a26"); });
   px(106, 48, 16, 18, "#f4e3cc"); px(107, 49, 14, 16, "#f3b73a"); for (let yy = 51; yy < 64; yy += 2) px(108, yy, 12, 1, "#d99a26");
   // muro, rua e poste
@@ -287,18 +293,22 @@ export function drawBenevoVaral(cv: HTMLCanvasElement, t: number, tr: Tr) {
     const k = eio(grab), x = 91 + (114 - 91) * k, y = lineY(0.92) + 1 + (HOLD_Y - lineY(0.92) - 1) * k - Math.sin(k * PI) * 8;
     put(VESTIDO(), x - 9, y);
   }
-  if (picked) put(VESTIDO(), 105, HOLD_Y + R(Math.sin(t * 3) * 0.5));
+  if (picked) { // recortado acima da porta amarela (y 48) para o contorno escuro da barra não encostar nela
+    G.save(); G.beginPath(); G.rect(98, 0, 32, 47); G.clip();
+    put(VESTIDO(), 105, HOLD_Y + R(Math.sin(t * 3) * 0.5));
+    G.restore();
+  }
   px(8, 36, 22, 3, "#fff3e0"); px(8, 36, 22, 1, WHITE); px(5, 39, 28, 9, "#e98fa4");
   px(104, 36, 20, 3, "#fff3e0"); px(104, 36, 20, 1, WHITE); px(100, 39, 28, 9, "#7fb6e0");
-  // corações voam da Ana até a Carla; ao chegar, estouram em faíscas
+  // corações saem da Carla e voam até a Ana; ao chegar, estouram em faíscas
   const heart = CORACAO();
   for (let h = 0; h < 3; h++) {
     const a = 0.74 + h * 0.03, v = seg(p, 0.6 + h * 0.03, a);
-    if (v > 0 && v < 1) put(heart, 30 + 80 * v, 12 - 2 * v - Math.sin(v * PI) * 8, false, 1);
+    if (v > 0 && v < 1) put(heart, 104 + (30 - 104) * v, 12 - Math.sin(v * PI) * 10, false, 1);
     const b = seg(p, a, a + 0.08);
     if (b > 0 && b < 1) {
       G.globalAlpha = 1 - b;
-      for (let k = 0; k < 8; k++) { const ang = (k * PI) / 4, r = 1.5 + 5 * eo(b); px(114 + Math.cos(ang) * r, 9 + Math.sin(ang) * r * 0.8, 1, 1, k % 2 ? "#ffe08a" : "#ec5a70"); }
+      for (let k = 0; k < 8; k++) { const ang = (k * PI) / 4, r = 1.5 + 5 * eo(b); px(30 + Math.cos(ang) * r, 15 + Math.sin(ang) * r * 0.8, 1, 1, k % 2 ? "#ffe08a" : "#ec5a70"); }
       G.globalAlpha = 1;
     }
   }
