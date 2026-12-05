@@ -22,7 +22,7 @@ const YEARS: Yr[] = [
     { y: "2025", l: "decolagem", c: "#fbbf24", certs: ["dev", "fafire"],
       e: [{ t: "Ingresso no Centro Universitário UNIFAFIRE, curso de ADS (Análise e Desenvolvimento de Sistemas)", g: "início" },
           { t: "LimpAttack: 1º lugar no 1º período", g: "1º lugar", p: "/logos/projects/limpattack.png", n: "LimpAttack" },
-          { t: "Benevo: 2º lugar no 2º período", g: "2º lugar", p: "/logos/projects/benevo.svg", n: "Benevo" },
+          { t: "Benevo: 2º lugar no 2º período", g: "2º lugar", p: "/logos/projects/benevo.png", n: "Benevo" },
           { t: "Jovem Aprendiz no Grupo ACLF, onde nasceu a ideia do Praxis", p: "/logos/projects/praxis.png", n: "Praxis" }] },
     { y: "2026", l: "presente", c: "#f472b6", certs: ["js", "dio"],
       e: [{ t: "P.O.N.T.E: 1º lugar no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "P.O.N.T.E" },
