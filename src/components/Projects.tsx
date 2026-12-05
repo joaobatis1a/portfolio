@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type CSSPropert
 import "./Projects.css";
 import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
+import { drawBenevoVaral } from "./benevoVaral";
 
 /* ── Per-project card effects ── */
 
@@ -347,142 +348,22 @@ function LimpattackEffect() {
   return <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
 }
 
-// Benevo: pixel art crates being stacked and organized in a warehouse
+// Benevo: varal de roldana entre dois sobrados do Recife Antigo, em pixel art como o card do LimpAttack.
+// Ana puxa o varal, as peças atravessam a rua e a Carla pega o vestido rosa (desenho em benevoVaral.ts)
 function BenevoEffect() {
   const { t: tr } = useLang();
   const t = useClock();
-
-  // Worker walks left and right carrying a crate
-  const cycleTime = 5.5;
-  const phase = (t % cycleTime) / cycleTime;
-  // 0-0.4: walk right (empty), 0.4-0.5: pick up, 0.5-0.9: walk left (carrying), 0.9-1.0: place
-  const walkRight = phase < 0.4;
-  const pickingUp = phase >= 0.4 && phase < 0.5;
-  const walkLeft = phase >= 0.5 && phase < 0.9;
-  const placing = phase >= 0.9;
-  const carrying = walkLeft || placing;
-
-  const finalWorkerX = walkRight
-    ? 148 - (phase / 0.4) * 80
-    : pickingUp
-    ? 68
-    : walkLeft
-    ? 68 + ((phase - 0.5) / 0.4) * 80
-    : 148;
-
-  const legPhase = (walkRight || walkLeft) ? t * 6 : 0;
-  const legSwing = Math.sin(legPhase) > 0;
-  const bobY = (walkRight || walkLeft) ? Math.sin(legPhase) * 1 : 0;
-
-  // How many crates are stacked (increases over time, resets)
-  const stackCount = Math.min(3, Math.floor(t / cycleTime) % 4);
-
-  // Crate colors cycling
-  const crateColors = [
-    { body: "rgba(59,130,246,0.85)", top: "rgba(96,165,250,0.9)", stripe: "rgba(147,197,253,0.4)" },
-    { body: "rgba(37,99,235,0.85)", top: "rgba(59,130,246,0.9)", stripe: "rgba(96,165,250,0.4)" },
-    { body: "rgba(29,78,216,0.85)", top: "rgba(37,99,235,0.9)", stripe: "rgba(59,130,246,0.4)" },
-  ];
-
-  const renderCrate = (cx: number, cy: number, colorIdx: number, key: string) => {
-    const c = crateColors[colorIdx % crateColors.length];
-    return (
-      <g key={key} transform={`translate(${cx},${cy})`}>
-        <rect x="-9" y="-10" width="18" height="10" fill={c.body} />
-        <rect x="-9" y="-10" width="18" height="2" fill={c.top} />
-        <rect x="-9" y="-10" width="1" height="10" fill={c.top} opacity={0.5} />
-        <rect x="8" y="-10" width="1" height="10" fill="rgba(0,0,0,0.2)" />
-        <rect x="-6" y="-7" width="12" height="1" fill={c.stripe} />
-        <rect x="-6" y="-4" width="12" height="1" fill={c.stripe} />
-        <rect x="0" y="-10" width="1" height="10" fill={c.stripe} opacity={0.6} />
-      </g>
-    );
-  };
-
-  return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} viewBox="0 0 220 140">
-      {/* Grid floor */}
-      {Array.from({ length: 12 }, (_, i) => (
-        <rect key={i} x={i * 18} y={108} width="17" height="6"
-          fill={i % 2 === 0 ? "rgba(59,130,246,0.07)" : "rgba(59,130,246,0.04)"} />
-      ))}
-      <line x1="0" y1="108" x2="220" y2="108" stroke="rgba(59,130,246,0.25)" strokeWidth="1" />
-
-      {/* Shelf on the left */}
-      <rect x="8" y="60" width="52" height="3" fill="rgba(59,130,246,0.5)" />
-      <rect x="8" y="82" width="52" height="3" fill="rgba(59,130,246,0.4)" />
-      <rect x="8" y="60" width="3" height="48" fill="rgba(59,130,246,0.35)" />
-      <rect x="57" y="60" width="3" height="48" fill="rgba(59,130,246,0.35)" />
-      {/* Shelf bottom support */}
-      <rect x="8" y="105" width="52" height="3" fill="rgba(59,130,246,0.3)" />
-
-      {/* Fixed crates on shelf — top row */}
-      {renderCrate(24, 78, 1, "shelf-t1")}
-      {renderCrate(43, 78, 2, "shelf-t2")}
-      {/* Fixed crates on shelf — bottom row (grows with stack) */}
-      {stackCount >= 1 && renderCrate(24, 100, 0, "shelf-b1")}
-      {stackCount >= 2 && renderCrate(43, 100, 1, "shelf-b2")}
-      {stackCount >= 3 && renderCrate(33, 90, 2, "shelf-b3")}
-
-      {/* Pickup zone — right side */}
-      <rect x="148" y="95" width="55" height="3" fill="rgba(59,130,246,0.3)" />
-      <rect x="148" y="95" width="3" height="13" fill="rgba(59,130,246,0.25)" />
-      <rect x="200" y="95" width="3" height="13" fill="rgba(59,130,246,0.25)" />
-      {/* Waiting crate on pickup zone */}
-      {!placing && renderCrate(175, 95, stackCount % 3, "pickup")}
-
-      {/* Pixel worker */}
-      <g transform={`translate(${finalWorkerX}, ${96 + bobY})`}>
-        {/* Carried crate above head */}
-        {carrying && (
-          <g transform="translate(0,-22)">
-            {renderCrate(0, -4, stackCount % 3, "carried")}
-          </g>
-        )}
-        {/* Head */}
-        <rect x="-4" y="-20" width="8" height="7" fill="rgba(147,197,253,0.9)" />
-        {/* Hair */}
-        <rect x="-4" y="-20" width="8" height="2" fill="rgba(30,58,138,0.8)" />
-        {/* Eyes */}
-        <rect x={walkLeft || placing ? -2 : 1} y="-16" width="2" height="2" fill="rgba(10,10,40,0.9)" />
-        {/* Body */}
-        <rect x="-5" y="-13" width="10" height="9" fill="rgba(37,99,235,0.9)" />
-        {/* Vest detail */}
-        <rect x="-2" y="-13" width="4" height="9" fill="rgba(59,130,246,0.6)" />
-        {/* Arms */}
-        {carrying ? (
-          <>
-            <rect x="-8" y="-13" width="3" height="6" fill="rgba(147,197,253,0.8)" />
-            <rect x="5" y="-13" width="3" height="6" fill="rgba(147,197,253,0.8)" />
-          </>
-        ) : (
-          <>
-            <rect x={legSwing ? -8 : 5} y="-12" width="3" height="5" fill="rgba(147,197,253,0.8)" />
-            <rect x={legSwing ? 5 : -8} y="-12" width="3" height="5" fill="rgba(147,197,253,0.8)" />
-          </>
-        )}
-        {/* Legs */}
-        <rect x={legSwing ? -4 : 0} y="-4" width="3" height={6 + (legSwing ? 2 : 0)} fill="rgba(29,78,216,0.9)" />
-        <rect x={legSwing ? 0 : -4} y="-4" width="3" height={6 + (!legSwing ? 2 : 0)} fill="rgba(29,78,216,0.9)" />
-        {/* Boots */}
-        <rect x={legSwing ? -5 : -1} y={2 + (legSwing ? 2 : 0)} width="5" height="2" fill="rgba(15,23,42,0.9)" />
-        <rect x={legSwing ? -1 : -5} y={2 + (!legSwing ? 2 : 0)} width="5" height="2" fill="rgba(15,23,42,0.9)" />
-      </g>
-
-      {/* BG dots */}
-      {[[20,15],[190,18],[110,10],[160,28],[55,32],[195,55],[15,65]].map(([sx,sy],i) => (
-        <rect key={i} x={sx} y={sy} width="2" height="2"
-          fill="rgba(59,130,246,0.3)"
-          opacity={0.2 + 0.5 * Math.abs(Math.sin(t * 0.9 + i * 1.1))} />
-      ))}
-
-      {/* Status label */}
-      <rect x="70" y="6" width="80" height="13" rx="3" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.2)" strokeWidth="0.5" />
-      <text x="110" y="16" textAnchor="middle" fill="rgba(147,197,253,0.6)" fontSize="7" fontFamily="monospace" letterSpacing="0.5">
-        {carrying ? tr("TRANSPORTE EM CURSO", "IN TRANSIT") : placing ? tr("ARMAZENANDO...", "STORING...") : tr("AGUARDANDO CARGA", "AWAITING CARGO")}
-      </text>
-    </svg>
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (ref.current) drawBenevoVaral(ref.current, t, tr);
+  }, [t, tr, fontsReady]);
+  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
 // Ponte: clean pixel bridge — solid arch, no suspension cables, person walking across
@@ -1151,6 +1032,21 @@ const CARD_EFFECTS: Record<string, React.FC> = {
 };
 
 /* Animação de um projeto como tile solto (usada no carrossel do Frontista) */
+// Texto do case: quebras de linha viram parágrafos e linhas que começam com "- " viram tópicos
+function renderCase(text: string) {
+  const out: React.ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => {
+    if (list.length) { out.push(<ul key={`u${out.length}`}>{list.map((l, i) => <li key={i}>{l}</li>)}</ul>); list = []; }
+  };
+  text.split("\n").forEach((line, i) => {
+    if (line.startsWith("- ")) list.push(line.slice(2));
+    else if (line.trim()) { flush(); out.push(<p key={`p${i}`}>{line}</p>); }
+  });
+  flush();
+  return out;
+}
+
 export function ProjectMotion({ id, fps = 60, bare = false }: { id: string; fps?: number; bare?: boolean }) {
   const Effect = CARD_EFFECTS[id];
   const p = UNLOCKED.find(u => u.id === id);
@@ -1394,7 +1290,7 @@ function Projects() {
                 <button className="cbtn" type="button" aria-expanded={caseOpen} aria-controls="pw-case" onClick={() => setCaseOpen(o => !o)}>
                   {PX.right}<span>{caseOpen ? t("Fechar o case", "Close the case") : t("Ler o case completo", "Read the full case")}</span>
                 </button>
-                <div className={`cwrap${caseOpen ? " open" : ""}`} id="pw-case"><div><p>{pick(p.fullDesc)}</p></div></div>
+                <div className={`cwrap${caseOpen ? " open" : ""}`} id="pw-case"><div className="cbox">{renderCase(pick(p.fullDesc))}</div></div>
               </div>
             </article>
           </div>
