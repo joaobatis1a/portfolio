@@ -3,6 +3,7 @@ import "./Projects.css";
 import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
 import { drawBenevoVaral } from "./benevoVaral";
+import { drawConfluenciaMapa } from "./confluenciaMapa";
 
 /* ── Per-project card effects ── */
 
@@ -628,48 +629,22 @@ function EffectLabel({ text, color, light }: { text: string; color: string; ligh
 
 const SVG_STYLE = { position: "absolute" as const, inset: 0, width: "100%", height: "100%", pointerEvents: "none" as const };
 
-// Confluência: bairros em pixel, colunas do mapa 3D subindo e um relato caindo no mapa
+// Confluência: o mapa 3D do Recife em pixel art isométrica, onde o Capibaribe encontra o Beberibe. Um relato cai na
+// Rua da Aurora, os vizinhos apoiam, a coluna sobe, a consulta passa e a obra é entregue (desenho em confluenciaMapa.ts)
 function ConfluenciaEffect() {
   const { t: tr } = useLang();
   const t = useClock();
-  const Y = "rgba(245,184,0,";
-  const YL = "rgba(254,240,138,";
-  const buildings = [[14, 22], [34, 34], [58, 18], [128, 30], [152, 40], [176, 24], [196, 32]];
-  const columns = [[86, 0], [100, 1.7], [114, 3.1]];
-  const cycle = 2.4;
-  const phase = (t % cycle) / cycle;
-  const pinY = 20 + Math.min(1, phase * 1.6) * 64;
-  const steps = tr(["RELATO NO MAPA", "CONSULTA ABERTA", "OBRA ENTREGUE"], ["REPORT ON THE MAP", "CONSULTATION OPEN", "WORK DELIVERED"]);
-  const step = steps[Math.floor(t / 2.4) % steps.length];
-
-  return (
-    <svg style={SVG_STYLE} viewBox="0 0 220 140" shapeRendering="crispEdges">
-      <line x1="0" y1="112" x2="220" y2="112" stroke={`${Y}0.25)`} strokeWidth="1" />
-      {buildings.map(([x, h], i) => (
-        <g key={i}>
-          <rect x={x} y={112 - h} width="16" height={h} fill={`${Y}0.07)`} stroke={`${Y}0.22)`} strokeWidth="0.5" />
-          {Array.from({ length: Math.floor(h / 9) }, (_, j) => (
-            <rect key={j} x={x + 4} y={112 - h + 4 + j * 9} width="3" height="3" fill={`${YL}${(0.15 + 0.3 * Math.abs(Math.sin(t + i + j))).toFixed(2)})`} />
-          ))}
-        </g>
-      ))}
-      {columns.map(([x, off], i) => {
-        const h = 8 + 30 * Math.abs(Math.sin(t * 0.9 + off));
-        return (
-          <g key={i}>
-            <rect x={x} y={112 - h} width="8" height={h} fill={`${Y}0.55)`} />
-            <rect x={x} y={112 - h} width="8" height="2" fill={`${YL}0.95)`} />
-          </g>
-        );
-      })}
-      <g transform={`translate(100,${pinY})`} opacity={phase > 0.85 ? (1 - phase) / 0.15 : 1}>
-        <rect x="-3" y="-8" width="6" height="6" fill={`${YL}0.95)`} />
-        <rect x="-1" y="-2" width="2" height="5" fill={`${Y}0.9)`} />
-      </g>
-      {phase > 0.62 && <rect x={100 - phase * 14} y="84" width={phase * 28} height="1" fill={`${YL}0.5)`} />}
-      <EffectLabel text={step} color={Y} light={YL} />
-    </svg>
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (ref.current) drawConfluenciaMapa(ref.current, t, tr);
+  }, [t, tr, fontsReady]);
+  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
 // Nyxa: obras em pixel com preço ao vivo, o tempo real passando e muitos cliques virando um pedido só
