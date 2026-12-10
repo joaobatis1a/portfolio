@@ -28,7 +28,7 @@ const YEARS: Yr[] = [
       e: [{ t: "P.O.N.T.E: 1º lugar no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "P.O.N.T.E" },
           { t: "Hacka Business da Avanade: selecionado, Cápsula como Product Owner", g: "seleção", p: "/logos/projects/capsula.svg", n: "Cápsula" },
           { t: "DIO Campus Expert, Turma 16, com apoio do Santander Universidades" },
-          { t: "Confluência: líder do projeto final do 4º período, apresentação em dezembro", g: "liderança", p: "/logos/projects/confluencia.png", n: "Confluência" },
+          { t: "Confluência: 1º lugar no 4º período e destaque em Adequação da Solução ao Problema", g: "1º lugar", p: "/logos/projects/confluencia.png", n: "Confluência" },
           { t: "Marca Frontista: criador de conteúdo de front-end", p: "/logo.svg", n: "Frontista" }] },
 ];
 

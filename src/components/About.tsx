@@ -93,6 +93,7 @@ const AWARDS = [
     { name: "Limpattack", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/limpattack.png", size: 92, glow: "rgba(80,140,255,.4)", d: 7, dl: 0, cd: 5.3, cl: -1.1, round: false },
     { name: "P.O.N.T.E", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/ponte.png", size: 108, glow: "rgba(255,120,60,.36)", d: 8.5, dl: -2.2, cd: 6.2, cl: -3.4, round: false },
     { name: "Benevo", pos: { pt: "2º", en: "2nd" }, logo: "/logos/projects/benevo.png", size: 92, glow: "rgba(120,170,255,.38)", d: 6.4, dl: -4, cd: 4.8, cl: -2.2, round: true },
+    { name: "Confluência", pos: { pt: "1º", en: "1st" }, logo: "/logos/projects/confluencia.png", size: 96, glow: "rgba(245,184,0,.36)", d: 7.6, dl: -3.1, cd: 5.6, cl: -0.6, round: false },
 ];
 
 function About() {
@@ -157,14 +158,14 @@ function About() {
                             {t(", com React e Next.js, de olho no detalhe que quem usa percebe. Estudo ", ", with React and Next.js, with an eye for the details users notice. I study ")}
                             <b>{t("Análise e Desenvolvimento de Sistemas", "Systems Analysis and Development")}</b>
                             {t(" na UNIFAFIRE desde 2025 e já publiquei ", " at UNIFAFIRE since 2025 and have published ")}{PROJECTS_TOTAL}{t(" projetos, ", " projects, ")}
-                            <b className="abt-gd">{t("três deles premiados", "three of them award-winning")}</b>.
+                            <b className="abt-gd">{t("quatro deles premiados", "four of them award-winning")}</b>.
                         </p>
                     </div>
                 </div>
 
                 {/* Premiados: só as logos e as legendas flutuam */}
                 <div className="abt-awards">
-                    <div className="abt-ah"><h4 className="abt-gold">{t("3 projetos premiados pelas bancas da UNIFAFIRE", "3 award-winning projects, judged by UNIFAFIRE panels")}</h4></div>
+                    <div className="abt-ah"><h4 className="abt-gold">{t("4 projetos premiados pelas bancas da UNIFAFIRE", "4 award-winning projects, judged by UNIFAFIRE panels")}</h4></div>
                     <div className="abt-stage">
                         {AWARDS.map((a, i) => (
                             <div key={a.name} className="abt-aw" style={{ transitionDelay: `${i * 0.2 + 0.5}s` }}>
@@ -222,7 +223,7 @@ function About() {
                     background: linear-gradient(90deg,#fde68a,#f59e0b,#fde68a); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
                     filter: drop-shadow(0 0 14px rgba(245,158,11,.35)); animation: abtShm 6s linear infinite; }
                 @keyframes abtShm { to { background-position: -200% 0; } }
-                .abt-stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+                .abt-stage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
                 .abt-aw { display: grid; justify-items: center; gap: 10px; text-align: center; opacity: 0; transform: translateY(24px) scale(.92);
                     transition: opacity .8s, transform .9s cubic-bezier(.3,1.3,.5,1); }
                 .abt.is-in .abt-aw { opacity: 1; transform: none; }
@@ -239,6 +240,7 @@ function About() {
                 .abt-cap i { font-style: normal; font-weight: 700; font-size: clamp(1.3rem, 2.6vw, 1.9rem); line-height: 1;
                     background: linear-gradient(180deg,#fde68a,#f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(245,158,11,.35)); }
                 @media (max-width: 600px) {
+                    .abt-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
                     .abt-zone { height: 112px; } .abt-aw { --s: 60px; } .abt-lgw { --s: 60px !important; }
                     .abt-cap { flex-direction: column; align-items: center; gap: 2px; } .abt-cap i { font-size: 1.25rem; }
                 }
