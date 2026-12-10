@@ -90,10 +90,10 @@ function Headline({ inView }: { inView: boolean }) {
 }
 
 const AWARDS = [
-    { name: "Limpattack", logo: "/logos/projects/limpattack.png", size: 92, glow: "rgba(80,140,255,.4)", d: 7, dl: 0, cd: 5.3, cl: -1.1, round: false },
-    { name: "P.O.N.T.E", logo: "/logos/projects/ponte.png", size: 108, glow: "rgba(255,120,60,.36)", d: 8.5, dl: -2.2, cd: 6.2, cl: -3.4, round: false },
-    { name: "Benevo", logo: "/logos/projects/benevo.png", size: 92, glow: "rgba(120,170,255,.38)", d: 6.4, dl: -4, cd: 4.8, cl: -2.2, round: true },
-    { name: "Confluência", logo: "/logos/projects/confluencia.png", size: 96, glow: "rgba(245,184,0,.36)", d: 7.6, dl: -3.1, cd: 5.6, cl: -0.6, round: false },
+    { name: "Limpattack", font: { fontFamily: "'Pixelify Sans', monospace", fontWeight: 700 }, logo: "/logos/projects/limpattack.png", size: 92, glow: "rgba(80,140,255,.4)", d: 7, dl: 0, cd: 5.3, cl: -1.1, round: false },
+    { name: "P.O.N.T.E", font: { fontFamily: "'Sora', sans-serif", fontWeight: 800, letterSpacing: "-.04em" }, logo: "/logos/projects/ponte.png", size: 108, glow: "rgba(255,120,60,.36)", d: 8.5, dl: -2.2, cd: 6.2, cl: -3.4, round: false },
+    { name: "Benevo", font: { fontFamily: "'Shrikhand', cursive", fontWeight: 400 }, logo: "/logos/projects/benevo.png", size: 92, glow: "rgba(120,170,255,.38)", d: 6.4, dl: -4, cd: 4.8, cl: -2.2, round: true },
+    { name: "Confluência", font: { fontFamily: "'Instrument Serif', serif", fontWeight: 400, fontStyle: "italic", fontSize: "1.25em" }, logo: "/logos/projects/confluencia.png", size: 96, glow: "rgba(245,184,0,.36)", d: 7.6, dl: -3.1, cd: 5.6, cl: -0.6, round: false },
 ];
 
 function About() {
@@ -177,7 +177,7 @@ function About() {
                                     </div>
                                 </div>
                                 <div className="abt-cap" style={{ animationDuration: `${a.cd}s`, animationDelay: `${a.cl}s` }}>
-                                    <span>{a.name}</span>
+                                    <span style={a.font as CSSProperties}>{a.name}</span>
                                 </div>
                             </div>
                         ))}
@@ -235,7 +235,7 @@ function About() {
                 @keyframes abtGl { 50% { opacity: .55; transform: scale(1.12); } }
                 .abt-lgw img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
                 .abt-lgw:hover { transform: scale(1.14) rotate(-3deg); }
-                .abt-cap { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-weight: 600; font-size: clamp(13px, 1.6vw, 16px); line-height: 1.2; color: #fff; animation: abtCap 5.5s ease-in-out infinite; }
+                .abt-cap { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-weight: 600; font-size: clamp(15px, 1.9vw, 19px); line-height: 1.2; color: #fff; animation: abtCap 5.5s ease-in-out infinite; }
                 @keyframes abtCap { 0%,100% { transform: translate(0,0); } 33% { transform: translate(5px,-7px); } 66% { transform: translate(-5px,-3px); } }
                 .abt-cap i { font-style: normal; font-weight: 700; font-size: clamp(1.3rem, 2.6vw, 1.9rem); line-height: 1;
                     background: linear-gradient(180deg,#fde68a,#f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(245,158,11,.35)); }
