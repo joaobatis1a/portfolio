@@ -21,14 +21,14 @@ const YEARS: Yr[] = [
           { t: "SkillShare participou da seleção para o REC'n'Play", n: "SkillShare" }] },
     { y: "2025", l: "decolagem", c: "#fbbf24", certs: ["dev", "fafire"],
       e: [{ t: "Ingresso no Centro Universitário UNIFAFIRE, curso de ADS (Análise e Desenvolvimento de Sistemas)", g: "início" },
-          { t: "LimpAttack: 1º lugar no 1º período", g: "1º lugar", p: "/logos/projects/limpattack.png", n: "LimpAttack" },
-          { t: "Benevo: 2º lugar no 2º período", g: "2º lugar", p: "/logos/projects/benevo.png", n: "Benevo" },
+          { t: "LimpAttack: 1º lugar geral e 1º lugar em Maior Impacto Educacional no 1º período", g: "1º lugar", p: "/logos/projects/limpattack.png", n: "LimpAttack" },
+          { t: "Benevo: 2º lugar geral e 1º lugar em Alinhamento com a ODS no 2º período", g: "1º lugar", p: "/logos/projects/benevo.png", n: "Benevo" },
           { t: "Jovem Aprendiz no Grupo ACLF, onde nasceu a ideia do Praxis", p: "/logos/projects/praxis.png", n: "Praxis" }] },
     { y: "2026", l: "presente", c: "#f472b6", certs: ["js", "dio"],
-      e: [{ t: "P.O.N.T.E: 1º lugar no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "P.O.N.T.E" },
+      e: [{ t: "P.O.N.T.E: 1º lugar em Melhor Ideia no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "P.O.N.T.E" },
           { t: "Hacka Business da Avanade: selecionado, Cápsula como Product Owner", g: "seleção", p: "/logos/projects/capsula.svg", n: "Cápsula" },
           { t: "DIO Campus Expert, Turma 16, com apoio do Santander Universidades" },
-          { t: "Confluência: 1º lugar no 4º período e destaque em Adequação da Solução ao Problema", g: "1º lugar", p: "/logos/projects/confluencia.png", n: "Confluência" },
+          { t: "Confluência: 1º lugar em Adequação da Solução ao Problema no 4º período", g: "1º lugar", p: "/logos/projects/confluencia.png", n: "Confluência" },
           { t: "Marca Frontista: criador de conteúdo de front-end", p: "/logo.svg", n: "Frontista" }] },
 ];
 
