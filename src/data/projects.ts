@@ -108,7 +108,7 @@ export const UNLOCKED: UnlockedProjectData[] = [
     stack: ["HTML", "CSS", "JavaScript", "FastAPI", "MongoDB", "Figma"],
     github: "https://github.com/joaobatis1a/ponte",
     demo: "https://ponte-demo.vercel.app/",
-    trailer: null,
+    trailer: "/trailer_ponte.mp4",
     award: { pt: "🏆 1º Lugar", en: "🏆 1st Place" },
     island: "team", logo: "/logos/projects/ponte.png",
     mx: 255, my: 205,
