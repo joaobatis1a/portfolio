@@ -1053,7 +1053,7 @@ const THEME: Record<string, { c: string; c2: string; on: string; f: string; w: n
   capsula:     { c: "#6366f1", c2: "#ff5a1f", on: "#fff",    f: "'Nunito Sans'", w: 900, ls: "-.03em", fs: .8 },
   vessa:       { c: "#e8c3af", c2: "#bd5b35", on: "#16130d", f: "'Cormorant Garamond'", w: 600, st: "italic", ls: ".01em", fs: .98 },
   nina:        { c: "#8b5cf6", c2: "#f2600a", on: "#fff",    f: "'Baloo 2'", w: 800, ls: "-.01em", fs: .8 },
-  ponte:       { c: "#f97316", c2: "#fdba74", on: "#1c0a00", f: "'Sora'", w: 800, ls: "-.04em", fs: .7 },
+  ponte:       { c: "#f05a1c", c2: "#ffc21c", on: "#2b140a", f: "'Bagel Fat One'", w: 400, ls: ".01em", fs: .78 },
   benevo:      { c: "#3b82f6", c2: "#93c5fd", on: "#fff",    f: "'Shrikhand'", w: 400, ls: "0", fs: .78 },
   limpattack:  { c: "#fbbf24", c2: "#fb923c", on: "#1c1917", f: "'Pixelify Sans'", w: 700, ls: "0", fs: .82 },
   driblou:     { c: "#dc2626", c2: "#facc15", on: "#fff",    f: "'Big Shoulders Stencil','Big Shoulders'", w: 800, tt: "uppercase", ls: ".02em", fs: 1 },
