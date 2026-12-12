@@ -1260,7 +1260,6 @@ function Projects() {
                 <div className="links">
                   {p.demo && <a className="btn pri" href={p.demo} target="_blank" rel="noopener noreferrer">{p.id === "limpattack" ? t("Ver landing", "View landing") : t("Ver demo", "View demo")} {PX.out}</a>}
                   {p.github && <a className="btn" href={p.github} target="_blank" rel="noopener noreferrer">GitHub {PX.out}</a>}
-                  <button className="btn" type="button" onClick={() => { setMode("t"); crtRef.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); crtRef.current?.focus({ preventScroll: true }); }}>{PX.play}{t("Ver trailer", "Watch trailer")}</button>
                 </div>
                 <button className="cbtn" type="button" aria-expanded={caseOpen} aria-controls="pw-case" onClick={() => setCaseOpen(o => !o)}>
                   {PX.right}<span>{caseOpen ? t("Fechar o case", "Close the case") : t("Ler o case completo", "Read the full case")}</span>

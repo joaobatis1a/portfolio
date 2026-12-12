@@ -63,7 +63,7 @@ export const FRONTISTA_ROWS: FrontistaRow[] = [
       { kind: "logo", project: "benevo", ratio: "4/5" },
       { kind: "image", src: V + "foto-espelho.jpg", alt: { pt: "João em uma foto no espelho", en: "João in a mirror photo" }, ratio: "3/4" },
       { kind: "motion", project: "capsula", ratio: "4/5" },
-      { kind: "image", src: V + "foto-ponte-stand.jpg", alt: { pt: "Estande do P.O.N.T.E. com notebook e cartaz do projeto", en: "P.O.N.T.E. booth with a laptop and the project poster" }, ratio: "3/4", title: "P.O.N.T.E." },
+      { kind: "image", src: V + "foto-ponte-stand.jpg", alt: { pt: "Estande do PONTE com notebook e cartaz do projeto", en: "PONTE booth with a laptop and the project poster" }, ratio: "3/4", title: "PONTE" },
       { kind: "motion", project: "vessa", ratio: "16/9" },
       { kind: "note", text: { pt: "um projeto\npor vez", en: "one project\nat a time" }, tag: { pt: "● acompanhe", en: "● follow along" }, ratio: "1/1", accent: "cyan", display: true },
       { kind: "motion", project: "nina", ratio: "3/4" },
