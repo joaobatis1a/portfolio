@@ -4,6 +4,7 @@ import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
 import { drawBenevoVaral } from "./benevoVaral";
 import { drawConfluenciaMapa } from "./confluenciaMapa";
+import { drawPonteCarimbo } from "./ponteCarimbo";
 
 /* ── Per-project card effects ── */
 
@@ -367,91 +368,22 @@ function BenevoEffect() {
   return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
-// Ponte: clean pixel bridge — solid arch, no suspension cables, person walking across
+// PONTE: vista de cima da mesa, três empresas carimbam o Ponte Pass da Ana, ele sobe de nível e vira
+// para mostrar o QR (desenho em ponteCarimbo.ts, no mesmo motor de pixel do Benevo)
 function PonteEffect() {
+  const { t: tr } = useLang();
   const t = useClock();
-
-  const personX = 18 + ((t * 20) % 186);
-  const legPhase = t * 6;
-  const legSwing = Math.sin(legPhase) > 0;
-  const bobY = Math.sin(legPhase) * 0.8;
-
-  return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} viewBox="0 0 220 140">
-
-      {/* Sky stars */}
-      {[[18,14],[68,9],[118,16],[172,10],[200,22],[42,26],[148,20]].map(([sx,sy],i) => (
-        <rect key={i} x={sx} y={sy} width="2" height="2"
-          fill="rgba(249,115,22,0.35)"
-          opacity={0.2 + 0.6 * Math.abs(Math.sin(t * 0.8 + i * 1.1))} />
-      ))}
-
-      {/* Water ripples */}
-      {[0,1,2].map(row => (
-        Array.from({ length: 10 }, (_, col) => (
-          <rect key={`${row}-${col}`}
-            x={col * 22 + (row % 2) * 11}
-            y={118 + row * 6}
-            width="18" height="4"
-            fill={`rgba(59,130,246,${0.05 + 0.025 * Math.sin(t * 1.4 + col * 0.5 + row)})`} />
-        ))
-      ))}
-
-      {/* Bridge arch — simple solid structure */}
-      {/* Left bank */}
-      <rect x="0" y="88" width="28" height="8" fill="rgba(249,115,22,0.9)" />
-      <rect x="0" y="96" width="28" height="4" fill="rgba(194,65,12,0.8)" />
-      <rect x="0" y="88" width="28" height="30" fill="rgba(180,60,10,0.3)" />
-
-      {/* Right bank */}
-      <rect x="192" y="88" width="28" height="8" fill="rgba(249,115,22,0.9)" />
-      <rect x="192" y="96" width="28" height="4" fill="rgba(194,65,12,0.8)" />
-      <rect x="192" y="88" width="28" height="30" fill="rgba(180,60,10,0.3)" />
-
-      {/* Bridge deck — single clean span */}
-      <rect x="20" y="88" width="180" height="8" fill="rgba(249,115,22,0.88)" />
-      <rect x="20" y="96" width="180" height="3" fill="rgba(194,65,12,0.85)" />
-
-      {/* Left pillar */}
-      <rect x="24" y="52" width="12" height="38" fill="rgba(249,115,22,0.85)" />
-      <rect x="22" y="50" width="16" height="5" fill="rgba(253,186,116,0.9)" />
-      <rect x="26" y="46" width="8" height="6" fill="rgba(249,115,22,0.7)" />
-      <rect x="28" y="43" width="4" height="4" fill="rgba(253,186,116,0.8)" />
-
-      {/* Right pillar */}
-      <rect x="184" y="52" width="12" height="38" fill="rgba(249,115,22,0.85)" />
-      <rect x="182" y="50" width="16" height="5" fill="rgba(253,186,116,0.9)" />
-      <rect x="186" y="46" width="8" height="6" fill="rgba(249,115,22,0.7)" />
-      <rect x="188" y="43" width="4" height="4" fill="rgba(253,186,116,0.8)" />
-
-      {/* Deck road markings */}
-      {[50, 82, 114, 146].map(mx => (
-        <rect key={mx} x={mx} y="90" width="14" height="2" fill="rgba(253,186,116,0.18)" />
-      ))}
-
-      {/* Guardrails — simple posts, no cables */}
-      {[36, 60, 84, 108, 132, 156, 180].map(px => (
-        <rect key={px} x={px} y="74" width="3" height="15" fill="rgba(249,115,22,0.45)" />
-      ))}
-      {/* Single top rail */}
-      <line x1="36" y1="75" x2="182" y2="75" stroke="rgba(249,115,22,0.35)" strokeWidth="1.5" />
-
-      {/* Pixel person walking */}
-      <g transform={`translate(${personX}, ${80 + bobY})`}>
-        {/* Head */}
-        <rect x="-3" y="-12" width="6" height="6" fill="rgba(253,186,116,0.95)" />
-        {/* Body */}
-        <rect x="-3" y="-6" width="6" height="7" fill="rgba(249,115,22,0.9)" />
-        {/* Legs */}
-        <rect x={legSwing ? -3 : -1} y="1" width="2" height="5" fill="rgba(194,65,12,0.9)" />
-        <rect x={legSwing ? 1 : -3} y="1" width="2" height="5" fill="rgba(194,65,12,0.9)" />
-        {/* Arms */}
-        <rect x={legSwing ? -6 : 3} y="-5" width="3" height="2" fill="rgba(253,186,116,0.85)" />
-        <rect x={legSwing ? 3 : -6} y="-5" width="3" height="2" fill="rgba(253,186,116,0.85)" />
-      </g>
-
-    </svg>
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (ref.current) drawPonteCarimbo(ref.current, t, tr);
+  }, [t, tr, fontsReady]);
+  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
 // Praxis: pixel knowledge graph — scattered doc-nodes wire up, a pulse runs the edges
