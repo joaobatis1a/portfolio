@@ -128,9 +128,9 @@ function NoteTile({ tile }: { tile: Extract<FrontistaTile, { kind: "note" }> }) 
     );
 }
 
-const LOGOS = {
+const LOGOS: Record<string, { name: string; src: string; color: string; round?: boolean }> = {
     praxis:     { name: "Praxis",     src: "/logos/projects/praxis.png",     color: "#4f7df9" },
-    ponte:      { name: "P.O.N.T.E",  src: "/logos/projects/ponte.png",      color: "#fb923c" },
+    ponte:      { name: "PONTE",      src: "/logos/projects/ponte.png",      color: "#fb923c", round: true },
     benevo:     { name: "Benevo",     src: "/logos/projects/benevo.png",     color: "#93c5fd" },
     limpattack: { name: "Limpattack", src: "/logos/projects/limpattack.png", color: "#fb923c" },
 };
@@ -143,7 +143,7 @@ function LogoTile({ tile }: { tile: Extract<FrontistaTile, { kind: "logo" }> }) 
         <div style={{ position: "absolute", inset: 0, "--c": l.color,
             background: `radial-gradient(65% 55% at 50% 42%, color-mix(in srgb, ${l.color} 24%, transparent), transparent 72%), linear-gradient(160deg, #08110c, #030705)` } as React.CSSProperties}>
             <div className="ft-lg" style={{ animationDuration: `${5.5 + seed * 0.3}s`, animationDelay: `${-seed * 0.9}s` }}>
-                <img src={l.src} alt={`Logo ${l.name}`} draggable={false} style={{ animationDuration: `${(5.5 + seed * 0.3) * 1.3}s`, animationDelay: `${-seed * 0.9}s` }} />
+                <img src={l.src} alt={`Logo ${l.name}`} draggable={false} style={{ animationDuration: `${(5.5 + seed * 0.3) * 1.3}s`, animationDelay: `${-seed * 0.9}s`, ...(l.round ? { borderRadius: "22%" } : {}) }} />
             </div>
             <span className="ft-caption">{l.name}</span>
         </div>

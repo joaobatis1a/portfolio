@@ -25,7 +25,7 @@ const YEARS: Yr[] = [
           { t: "Benevo: 2º lugar geral e 1º lugar em Alinhamento com a ODS no 2º período", g: "1º lugar", p: "/logos/projects/benevo.png", n: "Benevo" },
           { t: "Jovem Aprendiz no Grupo ACLF, onde nasceu a ideia do Praxis", p: "/logos/projects/praxis.png", n: "Praxis" }] },
     { y: "2026", l: "presente", c: "#f472b6", certs: ["js", "dio"],
-      e: [{ t: "P.O.N.T.E: 1º lugar em Melhor Ideia no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "P.O.N.T.E" },
+      e: [{ t: "PONTE: 1º lugar em Melhor Proposta no 3º período", g: "1º lugar", p: "/logos/projects/ponte.png", n: "PONTE" },
           { t: "Hacka Business da Avanade: selecionado, Cápsula como Product Owner", g: "seleção", p: "/logos/projects/capsula.svg", n: "Cápsula" },
           { t: "DIO Campus Expert, Turma 16, com apoio do Santander Universidades" },
           { t: "Confluência: 1º lugar em Adequação da Solução ao Problema no 4º período", g: "1º lugar", p: "/logos/projects/confluencia.png", n: "Confluência" },

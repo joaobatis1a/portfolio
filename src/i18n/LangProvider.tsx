@@ -4,11 +4,11 @@ import { LangContext, type Lang } from "./context";
 const META = {
     pt: {
         title: "João Batista Neto | Desenvolvedor Front-End | React, Next.js, TypeScript",
-        description: "João Batista Neto, desenvolvedor front-end de Paulista, PE. React, Next.js e TypeScript. Projetos premiados por banca técnica: Confluência, P.O.N.T.E., Limpattack e Benevo.",
+        description: "João Batista Neto, desenvolvedor front-end de Paulista, PE. React, Next.js e TypeScript. Projetos premiados por banca técnica: Confluência, PONTE, Limpattack e Benevo.",
     },
     en: {
         title: "João Batista Neto | Front-End Developer | React, Next.js, TypeScript",
-        description: "João Batista Neto, front-end developer from Paulista, Brazil. React, Next.js and TypeScript. Award-winning projects: Confluência, P.O.N.T.E., Limpattack and Benevo.",
+        description: "João Batista Neto, front-end developer from Paulista, Brazil. React, Next.js and TypeScript. Award-winning projects: Confluência, PONTE, Limpattack and Benevo.",
     },
 };
 
