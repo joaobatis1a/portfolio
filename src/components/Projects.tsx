@@ -979,7 +979,7 @@ const PER_PAGE = 10;
 /* personalidade de cada projeto: cor, segunda cor da marca, fonte do repositório e cor do texto sobre a cor */
 const THEME: Record<string, { c: string; c2: string; on: string; f: string; w: number; st?: string; ls: string; tt?: string; fs: number }> = {
   kairos:      { c: "#f43f5e", c2: "#fda4af", on: "#fff",    f: "'Big Shoulders'", w: 800, tt: "uppercase", ls: ".01em", fs: 1 },
-  praxis:      { c: "#14b8a6", c2: "#4f7df9", on: "#02130a", f: "'Bricolage Grotesque'", w: 700, ls: "-.03em", fs: .82 },
+  praxis:      { c: "#14b8a6", c2: "#4f7df9", on: "#02130a", f: "'Geist'", w: 700, ls: "-.045em", fs: .82 },
   confluencia: { c: "#f5b800", c2: "#fef08a", on: "#1a1400", f: "'Instrument Serif'", w: 400, st: "italic", ls: "-.01em", fs: .92 },
   nyxa:        { c: "#d28a4c", c2: "#f0c496", on: "#140d0a", f: "'Roboto Mono'", w: 700, tt: "uppercase", ls: "-.05em", fs: .7 },
   capsula:     { c: "#6366f1", c2: "#ff5a1f", on: "#fff",    f: "'Nunito Sans'", w: 900, ls: "-.03em", fs: .8 },
