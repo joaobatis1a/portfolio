@@ -133,7 +133,7 @@ export const UNLOCKED: UnlockedProjectData[] = [
     stack: ["React", "TypeScript", "Tailwind", "Supabase", "Vite"],
     github: "https://github.com/joaobatis1a/praxis",
     demo: "https://praxis-ged.vercel.app",
-    trailer: null,
+    trailer: "/trailer_praxis.mp4",
     award: null,
     island: "solo", logo: "/logos/projects/praxis.png", plate: true,
     mx: 535, my: 200,
