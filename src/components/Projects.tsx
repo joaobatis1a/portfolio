@@ -3,6 +3,7 @@ import "./Projects.css";
 import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
 import { drawBenevoVaral } from "./benevoVaral";
+import { drawPraxisEscritorio } from "./praxisEscritorio";
 import { drawConfluenciaMapa } from "./confluenciaMapa";
 import { drawPonteCarimbo } from "./ponteCarimbo";
 
@@ -386,61 +387,22 @@ function PonteEffect() {
   return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
-// Praxis: pixel knowledge graph — scattered doc-nodes wire up, a pulse runs the edges
+// Praxis: a parede do escritório da Alvorada Verde. O Rafael sai com a caixa e o que ele sabia fica nas gavetas;
+// a Lívia senta na mesa dele e recebe tudo (desenho em praxisEscritorio.ts, no mesmo motor de pixel do Benevo)
 function PraxisEffect() {
   const { t: tr } = useLang();
   const t = useClock();
-
-  const nodes = [
-    { x: 34, y: 44 }, { x: 92, y: 30 }, { x: 150, y: 46 }, { x: 190, y: 78 },
-    { x: 58, y: 82 }, { x: 116, y: 74 }, { x: 30, y: 112 }, { x: 150, y: 108 },
-  ];
-  const edges = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5], [5, 3], [4, 6], [5, 7], [6, 7]];
-
-  const edgeDur = 0.42;
-  const activeEdge = Math.floor(t / edgeDur) % edges.length;
-  const prog = (t % edgeDur) / edgeDur;
-  const [ea, eb] = edges[activeEdge];
-  const na = nodes[ea], nb = nodes[eb];
-
-  return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} viewBox="0 0 220 140" shapeRendering="crispEdges">
-      {Array.from({ length: 24 }, (_, i) => (
-        <rect key={i} x={(i % 8) * 28 + 6} y={Math.floor(i / 8) * 42 + 12} width="1" height="1" fill="rgba(20,184,166,0.14)" />
-      ))}
-
-      {edges.map(([a, b], i) => {
-        const p = nodes[a], q = nodes[b];
-        const on = i === activeEdge;
-        return (
-          <line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y}
-            stroke={on ? "rgba(94,234,212,0.75)" : "rgba(20,184,166,0.16)"} strokeWidth={on ? 1.5 : 1} />
-        );
-      })}
-
-      <rect x={na.x + (nb.x - na.x) * prog - 1.5} y={na.y + (nb.y - na.y) * prog - 1.5} width="3" height="3" fill="rgba(204,251,241,0.95)" />
-
-      {nodes.map((n, i) => {
-        const hot = i === ea || i === eb;
-        const pulse = 0.4 + 0.35 * Math.abs(Math.sin(t * 2 + i * 1.3));
-        const c = hot ? "rgba(153,246,228,0.95)" : `rgba(45,212,191,${pulse.toFixed(2)})`;
-        return (
-          <g key={i}>
-            <rect x={n.x - 4} y={n.y - 5} width="8" height="10" fill="rgba(3,16,14,0.92)" stroke={c} strokeWidth="1" />
-            <rect x={n.x - 2} y={n.y - 3} width="4" height="1" fill={c} />
-            <rect x={n.x - 2} y={n.y - 1} width="4" height="1" fill={c} />
-            <rect x={n.x - 2} y={n.y + 1} width="3" height="1" fill={c} />
-            {hot && <rect x={n.x - 7} y={n.y - 8} width="14" height="16" fill="none" stroke="rgba(45,212,191,0.3)" strokeWidth="1" />}
-          </g>
-        );
-      })}
-
-      <rect x="62" y="4" width="96" height="12" rx="2" fill="rgba(20,184,166,0.08)" stroke="rgba(20,184,166,0.2)" strokeWidth="0.5" />
-      <text x="110" y="13" textAnchor="middle" fill="rgba(153,246,228,0.6)" fontSize="6.5" fontFamily="monospace" letterSpacing="0.5">
-        {tr("CONECTANDO O CONHECIMENTO", "CONNECTING KNOWLEDGE")}
-      </text>
-    </svg>
-  );
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    if (ref.current) drawPraxisEscritorio(ref.current, t, tr);
+  }, [t, tr, fontsReady]);
+  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
 // Kairos: pixel barbershop — the pole spins, the scissors snip, the chair frees up
