@@ -59,7 +59,7 @@ export const FRONTISTA_ROWS: FrontistaRow[] = [
     tiles: [
       { kind: "motion", project: "nyxa", ratio: "1/1" },
       { kind: "note", text: { pt: "> levar código para quem não veio da área", en: "> bring code to people outside tech" }, tag: { pt: "missão 02", en: "mission 02" }, ratio: "16/9", accent: "pink" },
-      { kind: "video", src: V + "praxis.webm", poster: V + "praxis.jpg", ratio: "16/9", title: "Praxis", href: "https://demo-praxis.vercel.app/" },
+      { kind: "video", src: V + "praxis.webm", poster: V + "praxis.jpg", ratio: "16/9", title: "Praxis", href: "https://praxis-ged.vercel.app/" },
       { kind: "logo", project: "benevo", ratio: "4/5" },
       { kind: "image", src: V + "foto-espelho.jpg", alt: { pt: "João em uma foto no espelho", en: "João in a mirror photo" }, ratio: "3/4" },
       { kind: "motion", project: "capsula", ratio: "4/5" },
