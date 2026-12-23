@@ -43,6 +43,7 @@
 .pw .crt .zap{animation:pw-zap .36s steps(5) both}
 @keyframes pw-zap{0%{opacity:.9;transform:translateY(-6%)}40%{opacity:.5;transform:translateY(4%)}100%{opacity:0}}
 .pw .osd{position:absolute;left:4.5%;right:4.5%;top:5%;display:flex;justify-content:space-between;align-items:center;font:700 clamp(9px,2.1cqw,13px) var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 8px #000}
+.pw .osd>span:first-child{padding:3px 8px;border-radius:5px;background:rgba(2,8,4,.7)}
 .pw .osd .live{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:5px;background:rgba(2,8,4,.7)}
 .pw .osd .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d5e;animation:pw-blink 1.4s steps(2) infinite}
 @keyframes pw-blink{50%{opacity:.25}}

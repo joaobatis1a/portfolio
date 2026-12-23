@@ -46,7 +46,7 @@ export const FRONTISTA_ROWS: FrontistaRow[] = [
       { kind: "motion", project: "kairos", ratio: "16/9" },
       { kind: "note", text: "front\n+ batista", tag: "@frontista", ratio: "1/1", accent: "green", display: true },
       { kind: "video", src: V + "joao-fala.webm", poster: V + "joao-fala.jpg", ratio: "9/16", title: "@frontista" },
-      { kind: "motion", project: "praxis", ratio: "4/5" },
+      { kind: "motion", project: "praxis", ratio: "16/9" },
       { kind: "logo", project: "ponte", ratio: "1/1" },
       { kind: "note", text: { pt: "Programação não precisa ser difícil de entender. Só precisa ser bem explicada.", en: "Programming doesn't have to be hard to understand. It just has to be well explained." }, tag: "manifesto", ratio: "3/4", accent: "cyan" },
       { kind: "image", src: V + "foto-porto-digital.jpg", alt: { pt: "Letreiro do Porto Digital, em Recife", en: "Porto Digital sign in Recife" }, ratio: "3/4", title: "Porto Digital · Recife" },

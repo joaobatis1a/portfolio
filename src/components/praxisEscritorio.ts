@@ -1,8 +1,8 @@
 /* Praxis, card do portfólio: "Quem sai, o saber fica".
    Pixel art no mesmo padrão do Benevo, do PONTE e do Confluência: cena em 132x84 células (5 px cada no canvas
    de 660x420), sprites com sombreado em 4 tons e contorno na cor de cada peça, interface em Pixelify Sans.
-   A parede do escritório da Alvorada Verde: o que a Helena e o Rafael fazem vira ficha no arquivo do Praxis;
-   o Rafael sai com a caixa e as gavetas dele continuam acesas; dias depois a Lívia senta na mesa dele e recebe tudo. */
+   A parede é cor chapada e quem conta a história são os pontos do Praxis: o que a Helena e o Rafael registram
+   forma uma página, a página vira o Rafael quando ele sai, e dias depois a Lívia recebe tudo. */
 
 /* ---------- motor de pixel ---------- */
 
@@ -340,118 +340,92 @@ export function mini(who: Who, f = 0, face: Face = "n") {
 
 /* ---------- cena ---------- */
 
-const WALL = 62; // linha do rodapé: onde se pisa
-const DOOR = { x: 2, w: 15, top: 22 };
-const WIN = { x: 26, y: 13, w: 12, h: 20 };
-const CAB = { x: 98, y: 15, w: 28, h: 47 };
-const D2 = { x: 23, w: 33, top: 51 }, D1 = { x: 59, w: 33, top: 51 };
-const SEAT2 = 35, SEAT1 = 71;
-const DRY = (k: number) => CAB.y + 6 + k * 10; // gaveta k (0 é a de cima)
+/* A parede é cor chapada. Quem conta a história são os pontos: o que a equipe registra forma uma página,
+   a página vira o Rafael quando ele sai, e o mesmo desenho passa para a Lívia. */
+const WALL = 62; // linha do piso: onde se pisa
+const DOOR = { x: 3, w: 15, top: 22 };
+const D2 = { x: 22, w: 28, top: 51 }, D1 = { x: 52, w: 28, top: 51 };
+const SEAT2 = 34, SEAT1 = 64;
 
-function wall() {
-  return once("q4-wall", CW, CH, () => {
-    // parede: azul-acinzentado claro, mais escura nos cantos e com papel de listras finas
-    for (let y = 0; y < WALL; y++) for (let x = 0; x < CW; x++) {
-      const v = Math.min(1, (Math.abs(x - 66) / 66) ** 2 * 0.6 + (y < 12 ? (12 - y) / 40 : 0));
-      let c = mix("#e4eaf7", "#c9d3ea", v);
-      if (x % 6 === 0 && y > 5 && y < 43) c = mix(c, "#cbd5ec", 0.5);
-      px(x, y, 1, 1, c);
+type Tom = { wall: string; floor: string; edge: string; dot: string; dot2: string };
+const CLARO: Tom = { wall: "#edf2f8", floor: "#dbe4f1", edge: "#c3d0e4", dot: "#1f55d6", dot2: "#7ea2f2" };
+const NOITE: Tom = { wall: "#050a18", floor: "#0b1430", edge: "#1a2850", dot: "#6d94fa", dot2: "#38549f" };
+const AZUL: Tom = { wall: "#1f55d6", floor: "#1a48b8", edge: "#3f70e6", dot: "#ffffff", dot2: "#a9c3ff" };
+
+/* troca de cor em retícula: quadradinhos crescem da direita, de onde estão os pontos, até fechar a parede */
+function ambiente(de: Tom, para: Tom, k: number) {
+  const chao = (m: Tom) => { px(0, 0, CW, WALL, m.wall); px(0, WALL, CW, CH - WALL, m.floor); px(0, WALL, CW, 1, m.edge); };
+  if (k >= 1) { chao(para); return; }
+  chao(de);
+  if (k <= 0) return;
+  for (let y = 0; y < CH; y += 4) for (let x = 0; x < CW; x += 4) {
+    const d = Math.hypot(x - 106, (y - 32) * 1.2) / 125, s = R(4 * cl(k * 2 - d * 1.05));
+    if (s > 0) px(x + (4 - s) / 2, y + (4 - s) / 2, s, s, y >= WALL ? para.floor : para.wall);
+  }
+}
+
+/* ---------- pontos ---------- */
+type Pt = [number, number];
+const OX = 84, OY = 6;
+function forma(dentro: (x: number, y: number) => boolean): Pt[] {
+  const o: Pt[] = [];
+  for (let j = 0; j < 26; j++) for (let i = 0; i < 22; i++) if (dentro(i, j)) o.push([OX + i * 2, OY + j * 2]);
+  return o;
+}
+const elip = (x: number, y: number, cx: number, cy: number, rx: number, ry: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+const busto = (x: number, y: number, cx: number, top: number, k: number) =>
+  elip(x, y, cx, top + 5 * k, 4.4 * k, 5 * k) || (y > top + 11.4 * k && y <= top + 23 * k && elip(x, y, cx, top + 23 * k, 9.6 * k, 11.6 * k));
+const FORMAS = {
+  pagina: forma((x, y) => x > 2 && x < 19 && y > 1 && y < 24 && !(x + (24 - y) > 36) && !([6, 9, 12, 15].includes(y) && x > 5 && x < (y === 15 ? 12 : 16))),
+  rafael: forma((x, y) => busto(x, y, 10.5, 1, 1)),
+  certo: forma((x, y) => { const a = (x - 2) - (y - 13), b = (x - 8) + (y - 19); return (Math.abs(a) <= 2.4 && x >= 1 && x <= 9 && y >= 11) || (Math.abs(b) <= 2.4 && x >= 7 && y >= 4 && y <= 22); }),
+  // o (x) da marca
+  marca: forma((x, y) => {
+    const par = (px0: number, lado: number) => { const d = Math.hypot((x - px0) / 5.4, (y - 12.5) / 12.2); return d <= 1.02 && d >= 0.62 && (x - px0) * lado > 1; };
+    return par(6.6, -1) || par(14.4, 1) || ((Math.abs((x - 10.5) - (y - 12.5)) <= 2 || Math.abs((x - 10.5) + (y - 12.5)) <= 2) && Math.abs(y - 12.5) <= 3.6);
+  }),
+};
+/* todas as formas com o mesmo número de pontos: os que sobram se empilham e somem dentro do desenho */
+const N = Math.max(...Object.values(FORMAS).map(f => f.length));
+const LUG = Object.fromEntries(Object.entries(FORMAS).map(([k, f]) => {
+  const o = [...f].sort((a, b) => a[0] + a[1] * 0.35 - b[0] - b[1] * 0.35);
+  return [k, Array.from({ length: N }, (_, i) => o[Math.floor((i * o.length) / N)])];
+})) as Record<keyof typeof FORMAS, Pt[]>;
+
+const ENTRA = 0.07, SAI = 0.35, VOO = 0.075; // janela em que os pontos nascem nos notebooks
+const nasce = (i: number) => ENTRA + hash(i, 3) * (SAI - ENTRA - VOO);
+const doRafael = (i: number) => hash(i, 9) < 0.5;
+const TROCAS: [number, keyof typeof FORMAS, keyof typeof FORMAS][] = [[0.43, "pagina", "rafael"], [0.735, "rafael", "certo"], [0.865, "certo", "marca"]];
+
+function pontos(p: number, t: number, tom: Tom) {
+  for (let i = 0; i < N; i++) {
+    const n = nasce(i), k = seg(p, n, n + VOO);
+    if (k <= 0) continue;
+    let [x, y] = LUG.pagina[i], px0 = x, py0 = y, voa = false;
+    if (k < 1) {
+      const d = doRafael(i) ? D2 : D1, sx = d.x + d.w - 8, sy = d.top - 7, e = eio(k), e0 = eio(Math.max(0, k - 0.07)), h = 12 + hash(i, 5) * 14;
+      px0 = lerp(sx, x, e0); py0 = lerp(sy, y, e0) - Math.sin(e0 * PI) * h;
+      const tx = x, ty = y; x = lerp(sx, tx, e); y = lerp(sy, ty, e) - Math.sin(e * PI) * h; voa = true;
+    } else for (const [a, de, para] of TROCAS) {
+      const m = seg(p, a + hash(i, 7) * 0.022, a + 0.036 + hash(i, 7) * 0.022);
+      if (m <= 0) break;
+      const A = LUG[de][i], B = LUG[para][i], giro = (hash(i, 11) - 0.5) * 16;
+      const em = (u: number): Pt => { const e = eio(u), s = Math.sin(e * PI); return [lerp(A[0], B[0], e) + s * giro, lerp(A[1], B[1], e) - s * (4 + giro * 0.5)]; };
+      px0 = em(Math.max(0, m - 0.1))[0]; py0 = em(Math.max(0, m - 0.1))[1]; [x, y] = em(m); voa = m < 1;
     }
-    // sanca
-    px(0, 0, CW, 2, "#b7c3df"); px(0, 2, CW, 2, "#eef3ff"); px(0, 4, CW, 1, "#c3cfea");
-    // faixa de luz da janela na parede
-    alpha(0.16, () => { for (let y = 5; y < WALL; y++) { const k = (y - 5) * 0.55; px(WIN.x + WIN.w + 3 + k, y, 7, 1, "#fff6d8"); } });
-    // lambri com almofadas
-    px(0, 43, CW, WALL - 43, "#cbd5ec"); px(0, 43, CW, 2, "#f4f7ff"); px(0, 45, CW, 1, "#a9b6d6");
-    for (let x = 3; x < CW; x += 13) { px(x, 48, 10, 9, "#bfcae6"); px(x, 48, 10, 1, "#a9b6d6"); px(x, 48, 1, 9, "#a9b6d6"); px(x + 1, 56, 9, 1, "#e2e8f6"); px(x + 9, 49, 1, 8, "#e2e8f6"); }
-    px(0, WALL - 3, CW, 3, "#9fadd0"); px(0, WALL - 3, CW, 1, "#c3cfea");
-    // piso de tábuas, mais claro perto da parede e com reflexo da janela
-    for (let y = WALL; y < CH; y++) {
-      const row = Math.floor((y - WALL) / 4), off = (row * 13) % 22;
-      for (let x = 0; x < CW; x++) {
-        const seam = (y - WALL) % 4 === 3 || (x + off) % 22 === 0;
-        let c = row % 2 ? "#c48a50" : "#cf9659";
-        const plank = hash(Math.floor((x + off) / 22), row);
-        if (plank > 0.75) c = "#d4a066"; else if (plank < 0.18) c = "#bd844c";
-        if (hash(x, y) > 0.93) c = mix(c, "#9a6538", 0.4);
-        if ((y - WALL) % 4 === 0 && !seam) c = mix(c, "#f0c48e", 0.35);
-        c = mix(c, "#6e4628", Math.max(0, (y - WALL - 6) / 60));
-        px(x, y, 1, 1, seam ? "#9a6538" : c);
-      }
-    }
-    alpha(0.3, () => px(0, WALL, CW, 1, "#3a2410"));
-    alpha(0.16, () => { for (let y = WALL; y < CH; y++) { const k = (y - WALL) * 0.9; px(WIN.x + 2 + k, y, WIN.w + 4, 1, "#fff1c4"); } });
-    // tapete com barra e losangos
-    px(21, 65, 76, 11, "#24397a"); px(22, 66, 74, 9, "#3a59b4");
-    px(23, 67, 72, 1, "#8fb0ff"); px(23, 73, 72, 1, "#8fb0ff");
-    for (let x = 27; x < 93; x += 8) { px(x + 2, 69, 1, 1, "#8fb0ff"); px(x + 1, 70, 3, 1, "#8fb0ff"); px(x + 2, 71, 1, 1, "#8fb0ff"); }
-    for (let x = 21; x < 97; x += 2) { px(x, 76, 1, 1, "#c9d6f5"); px(x, 64, 1, 1, "#c9d6f5"); }
-    // porta: batente com sombra e placa
-    px(DOOR.x - 3, DOOR.top - 3, DOOR.w + 6, WALL - DOOR.top + 3, "#a9b6d6");
-    px(DOOR.x - 2, DOOR.top - 2, DOOR.w + 4, WALL - DOOR.top + 2, "#f6f8ff"); px(DOOR.x - 2, DOOR.top - 2, DOOR.w + 4, 1, WHITE);
-    px(DOOR.x + DOOR.w + 1, DOOR.top - 1, 1, WALL - DOOR.top + 1, "#c3cfea"); px(DOOR.x - 2, DOOR.top - 2, 1, WALL - DOOR.top + 2, WHITE);
-    // janela com cortinas, parapeito e vaso
-    const { x, y, w, h } = WIN;
-    px(x - 3, y - 3, w + 6, h + 6, "#a9b6d6");
-    px(x - 2, y - 2, w + 4, h + 4, "#f6f8ff");
-    for (let yy = y; yy < y + h; yy++) px(x, yy, w, 1, mix("#7fb6ea", "#d4eafc", (yy - y) / h));
-    px(x + 2, y + 3, 3, 1, WHITE); px(x + 1, y + 4, 5, 1, WHITE); px(x + 8, y + 5, 2, 1, WHITE); px(x + 7, y + 6, 4, 1, "#eef6ff");
-    for (const [bx, bw, bh] of [[0, 3, 7], [3, 3, 10], [6, 3, 5], [9, 3, 8]]) {
-      px(x + bx, y + h - 5 - bh, bw, bh, "#6a83b4"); px(x + bx, y + h - 5 - bh, 1, bh, "#8ea4cc");
-      for (let q = y + h - 4 - bh; q < y + h - 6; q += 2) px(x + bx + 1, q, Math.max(1, bw - 2), 1, "#c4d2ec");
-    }
-    px(x, y + h - 5, w, 5, "#2f8fc0"); px(x, y + h - 5, w, 1, "#7cc8ea"); px(x + 3, y + h - 3, 3, 1, "#7cc8ea"); px(x + 9, y + h - 2, 3, 1, "#7cc8ea");
-    px(x + w / 2 - 0.5, y, 1, h, "#f6f8ff"); px(x, y + 9, w, 1, "#f6f8ff");
-    px(x - 4, y + h + 2, w + 8, 2, "#f6f8ff"); px(x - 4, y + h + 4, w + 8, 1, "#a9b6d6");
-    // cortinas
-    px(x - 6, y - 5, w + 12, 2, "#8b95b3"); px(x - 7, y - 5, 1, 2, "#6f7a99"); px(x + w + 6, y - 5, 1, 2, "#6f7a99");
-    for (const cx0 of [x - 6, x + w + 2]) for (let k = 0; k < 4; k++) px(cx0 + k, y - 3, 1, h + 8, k % 2 ? "#f3d7a8" : "#e6c08a");
-    // quadro branco com moldura e post-its
-    px(55, 18, 40, 21, "#6f7a99"); px(56, 19, 38, 19, "#9aa3bf"); px(57, 20, 36, 17, "#f8faff"); px(57, 20, 36, 1, WHITE);
-    px(55, 39, 40, 2, "#8b95b3"); px(60, 38, 6, 1, X.azulE); px(68, 38, 4, 1, "#e8457a");
-    ([[60, 23, "#ffe066"], [67, 22, "#ff9ec0"], [74, 24, "#8fe0b0"], [82, 22, "#8fb0ff"], [87, 28, "#ffe066"]] as [number, number, string][]).forEach(([a, b, c]) => {
-      px(a + 1, b + 1, 5, 5, "#00000018"); px(a, b, 5, 5, c); px(a, b, 5, 1, ramp(c).l); px(a + 4, b + 4, 1, 1, ramp(c).m); px(a + 1, b + 2, 3, 1, ramp(c).d);
-    });
-    px(60, 31, 14, 1, "#9aa3bf"); px(60, 33, 10, 1, "#9aa3bf"); px(77, 31, 12, 1, "#9aa3bf"); line(78, 34, 88, 33, X.azulE);
-    // quadro do prédio da Alvorada Verde, acima do arquivo
-    px(101, 3, 22, 10, "#8a5a3c"); px(102, 4, 20, 8, "#eaf6ee");
-    px(102, 9, 20, 3, "#7cc48f"); px(108, 5, 7, 6, "#f6f8ff"); px(108, 5, 7, 1, "#2f8a5a"); for (let q = 0; q < 3; q++) px(109 + q * 2, 7, 1, 3, "#8fb0ff");
-    px(104, 7, 2, 3, "#2f8a5a"); px(118, 6, 2, 4, "#2f8a5a");
-    alpha(0.25, () => px(102, 13, 22, 1, "#3a4466"));
-    // arquivo do Praxis: corpo com contorno, rodapé e gavetas com puxador de metal
-    const C = CAB;
-    alpha(0.3, () => px(C.x + 2, WALL, C.w, 2, "#3a2410"));
-    px(C.x - 1, C.y - 1, C.w + 2, C.h + 1, "#1a2c6e");
-    px(C.x, C.y, C.w, C.h, "#3557c4"); px(C.x, C.y, C.w, 3, "#6d94fa"); px(C.x, C.y, C.w, 1, "#9bb7ff"); px(C.x, C.y + 3, C.w, 1, "#2a46a8");
-    px(C.x, C.y + 3, 1, C.h - 3, "#5a80ec"); px(C.x + C.w - 2, C.y + 3, 2, C.h - 3, "#26409a");
-    for (let k = 0; k < 4; k++) {
-      const yy = DRY(k);
-      px(C.x + 3, yy, C.w - 6, 9, "#22398f"); px(C.x + 4, yy + 1, C.w - 8, 7, "#3e64d2"); px(C.x + 4, yy + 1, C.w - 8, 1, "#6d94fa"); px(C.x + 4, yy + 7, C.w - 8, 1, "#2f50b8");
-      px(C.x + 10, yy + 2, 8, 3, "#eaf1ff"); px(C.x + 11, yy + 3, 5, 1, "#9aa3bf");
-      px(C.x + 10, yy + 6, 8, 1, "#c9d6f5"); px(C.x + 10, yy + 6, 8, 0.5, WHITE); px(C.x + 9, yy + 5.5, 1, 1.5, "#8b93ad"); px(C.x + 18, yy + 5.5, 1, 1.5, "#8b93ad");
-    }
-    px(C.x, C.y + C.h - 2, C.w, 2, "#1f3480");
-  });
+    if (voa) alpha(0.35, () => px(px0, py0, 1, 1, tom.dot));
+    // uma onda de brilho passa pelo desenho parado, na diagonal
+    const onda = Math.sin(t * 1.7 - (x + y) * 0.11);
+    px(x, y, 1, 1, voa || onda > -0.35 ? tom.dot : tom.dot2);
+  }
 }
 
 /* ---------- peças ---------- */
-const GL: Record<string, string[]> = {
-  doc: ["###.", "#.##", "#..#", "####"], ok: ["...#", "..#.", "#.#.", ".#.."], key: ["##..", "#####", "##.#", "...."], bell: [".##.", ".##.", "####", ".#.."],
-};
-const CHIP = (c: string, g: string) => spr(`q4-chip${c}${g}`, 9, 9, () => {
-  const S: Shape[] = [{ t: "r", x: 0.5, y: 1, w: 8, h: 7, c }, { t: "r", x: 1, y: 0.5, w: 7, h: 8, c }];
-  GL[g].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "#") S.push({ t: "r", x: 2.5 + x, y: 2.5 + y, w: 1, h: 1, c: WHITE }); }));
-  return S;
-});
 const BOXSP = () => spr("q4-box", 14, 14, () => [
   { t: "e", cx: 4, cy: 3.6, rx: 2.4, ry: 3.2, c: "#2f8a5a" }, { t: "e", cx: 6.6, cy: 2.6, rx: 1.8, ry: 2.6, c: "#56c784" },
   { t: "r", x: 8.8, y: 1.2, w: 3, h: 4.6, c: "#f4f6ff" }, { t: "r", x: 8.8, y: 1.2, w: 3, h: 1.1, c: X.azulE },
   { t: "r", x: 0, y: 5.4, w: 14, h: 8.6, c: "#c99a5b" }, { t: "r", x: 0, y: 5.4, w: 14, h: 1.4, c: "#ddb070" }, { t: "r", x: 6, y: 5.4, w: 2, h: 8.6, c: "#e8d2a0" },
 ], ["#e8d2a0", "#ddb070", "#f4f6ff"]);
-const MUG = (c: string) => spr("q4-mug" + c, 7, 6, () => [
-  { t: "e", cx: 5.2, cy: 2.8, rx: 1.8, ry: 1.8, c }, { t: "e", cx: 5.2, cy: 2.8, rx: 0.8, ry: 0.8, c: "" },
-  { t: "r", x: 0, y: 0.5, w: 5, h: 5.5, c }, { t: "r", x: 0.6, y: 0.5, w: 3.8, h: 0.8, c: "#4a2a16" },
-]);
 const LAPTOP = (on: boolean) => spr("q4-lap" + on, 13, 10, () => [
   { t: "r", x: 1, y: 0, w: 11, h: 8.4, c: "#c3c9da" }, { t: "r", x: 0, y: 8.4, w: 13, h: 1.6, c: "#8b93ad" },
   { t: "r", x: 5, y: 3, w: 3, h: 3, c: on ? X.azul : "#9aa3bf" }, { t: "r", x: 5.8, y: 3.8, w: 1.4, h: 1.4, c: on ? "#eaf1ff" : "#c3c9da" },
@@ -459,61 +433,27 @@ const LAPTOP = (on: boolean) => spr("q4-lap" + on, 13, 10, () => [
 const CHAIR = () => spr("q4-chair", 18, 25, () => [
   { t: "e", cx: 4, cy: 4, rx: 3.4, ry: 3.4, c: "#56639a" }, { t: "e", cx: 14, cy: 4, rx: 3.4, ry: 3.4, c: "#56639a" },
   { t: "r", x: 0.8, y: 4, w: 16.4, h: 9, c: "#56639a" }, { t: "r", x: 4, y: 0.6, w: 10, h: 4, c: "#56639a" },
-  { t: "r", x: 3, y: 3, w: 12, h: 8, c: "#6573ab" }, { t: "r", x: 8.5, y: 13, w: 1, h: 1, c: "#3a4466" },
-  { t: "r", x: 0, y: 13.5, w: 18, h: 3.4, c: "#45507c" }, { t: "r", x: 8, y: 17, w: 2, h: 5, c: "#8b93ad" },
+  { t: "r", x: 3, y: 3, w: 12, h: 8, c: "#6573ab" }, { t: "r", x: 0, y: 13.5, w: 18, h: 3.4, c: "#45507c" }, { t: "r", x: 8, y: 17, w: 2, h: 5, c: "#8b93ad" },
   { t: "r", x: 2, y: 21.4, w: 14, h: 1.6, c: "#8b93ad" }, { t: "e", cx: 2.5, cy: 23.6, rx: 1.4, ry: 1.2, c: "#2b3656" }, { t: "e", cx: 15.5, cy: 23.6, rx: 1.4, ry: 1.2, c: "#2b3656" },
-  { t: "e", cx: 9, cy: 23.6, rx: 1.4, ry: 1.2, c: "#2b3656" },
 ], ["#8b93ad", "#6573ab"]);
-const PLANT = () => spr("q4-plant", 16, 26, () => [
-  { t: "e", cx: 8, cy: 8, rx: 4, ry: 7, c: "#2f8a5a" }, { t: "e", cx: 3.6, cy: 11, rx: 3.4, ry: 5, c: "#3a9a66" }, { t: "e", cx: 12.4, cy: 10.5, rx: 3.4, ry: 5.4, c: "#3a9a66" },
-  { t: "e", cx: 5.6, cy: 5, rx: 2.4, ry: 4, c: "#56c784" }, { t: "e", cx: 10.8, cy: 4.4, rx: 2.2, ry: 4, c: "#56c784" },
-  { t: "s", x1: 8, y1: 7, x2: 8, y2: 16, r: 0.5, c: "#24704a" },
-  { t: "p", p: [[2, 16], [14, 16], [12, 26]], c: "#d07a48" }, { t: "p", p: [[2, 16], [12, 26], [4, 26]], c: "#d07a48" }, { t: "r", x: 1.4, y: 15.4, w: 13.2, h: 2.4, c: "#e08e5c" },
-], ["#24704a"]);
-const CACTUS = () => spr("q4-cactus", 6, 7, () => [
-  { t: "e", cx: 3, cy: 2.4, rx: 1.6, ry: 2.4, c: "#4fa86e" }, { t: "r", x: 1, y: 4, w: 4, h: 3, c: "#e08e5c" },
-]);
-
-function chair(cx: number) { put(CHAIR(), cx - 9, 39); }
-function desk(d: { x: number; w: number; top: number }, mug: string | null, glow: number, t: number) {
-  const { x, w, top } = d;
-  alpha(0.25, () => px(x + 1, WALL, w, 2, "#3a2410"));
-  // notebook de costas para nós, à direita de quem senta
-  const lx = x + w - 14;
-  if (glow > 0) alpha(glow * 0.22, () => ell(lx + 6.5, top - 5, 11, 7, X.azulC));
-  put(LAPTOP(glow > 0.5), lx, top - 10);
-  // tampo de madeira clara
-  px(x - 1, top - 1, w + 2, 1, "#8a5a3c");
-  px(x - 1, top, w + 2, 3, "#e3c49b"); px(x - 1, top, w + 2, 1, "#f3dcb8"); px(x - 1, top + 2, w + 2, 1, "#c9a273"); px(x - 1, top + 3, w + 2, 1, "#8a5a3c");
-  // gaveteiro à esquerda e pés de metal à direita
-  px(x + 1, top + 4, 11, WALL - top - 4, "#8a5a3c"); px(x + 2, top + 4, 9, WALL - top - 5, "#d8b48a");
-  for (let k = 0; k < 2; k++) { const yy = top + 5 + k * 3.5; px(x + 2, yy, 9, 3, "#e3c49b"); px(x + 2, yy + 3, 9, 0.5, "#a87a50"); px(x + 5, yy + 1, 3, 1, "#8b93ad"); }
-  px(x + w - 4, top + 4, 2, WALL - top - 4, "#9aa3bf"); px(x + w - 4, top + 4, 1, WALL - top - 4, "#c3c9da");
-  px(x + w - 6, WALL - 1, 6, 1, "#7a83a0");
-  // papel e caneca com vapor
-  px(x + 3, top - 1, 7, 1, WHITE); px(x + 4, top - 2, 6, 1, "#eef2fb"); px(x + 5, top - 2, 3, 0.5, "#9aa3bf");
-  if (mug) {
-    const mx = x + 12; put(MUG(mug), mx, top - 6);
-    for (let k = 0; k < 2; k++) { const s = (t * 0.6 + k * 0.5) % 1; alpha((1 - s) * 0.55, () => px(mx + 1.5 + k + Math.sin(s * 6 + k), top - 8 - s * 7, 1, 1, WHITE)); }
-  }
+const DESK = () => spr("q5-desk", 32, 13, () => [
+  { t: "r", x: 3, y: 3, w: 2.6, h: 9, c: "#b9c4dc" }, { t: "r", x: 26.4, y: 3, w: 2.6, h: 9, c: "#b9c4dc" },
+  { t: "r", x: 1, y: 1, w: 30, h: 3, c: "#f7f9fd" },
+], ["#f7f9fd"]);
+function mesa(d: { x: number; w: number; top: number }, ligado: boolean) {
+  put(LAPTOP(ligado), d.x + d.w - 14, d.top - 9);
+  put(DESK(), d.x - 2, d.top - 1);
 }
 
 /* ---------- roteiro ---------- */
-type Chip = { at: number; from: "h" | "r" | "c" | "l"; to: "c" | "l"; col: string; g: string };
-const HC = X.ambar, RC = X.azul, LC = X.verdeE, GLS = ["doc", "ok", "key", "bell"];
-const CHIPS: Chip[] = [];
-for (let k = 0; k < 8; k++) CHIPS.push({ at: 0.07 + k * 0.032, from: k % 2 ? "r" : "h", to: "c", col: k % 2 ? RC : HC, g: GLS[(k >> 1) % 4] });
-for (let k = 0; k < 5; k++) CHIPS.push({ at: 0.7 + k * 0.026, from: "c", to: "l", col: k < 4 ? RC : HC, g: GLS[k % 4] });
-CHIPS.push({ at: 0.86, from: "l", to: "c", col: LC, g: "ok" });
-const FLY = 0.07;
-
 type St = { x: number; pose: Pose; a: number; seated: boolean };
 const DOORX = DOOR.x + DOOR.w / 2;
+const digita = (p: number, a: number, b: number): Pose => (p > a && p < b ? "type" : "idle");
 function rafael(p: number): St | null {
-  if (p < 0.38) return { x: SEAT2, pose: CHIPS.some(c => c.from === "r" && p > c.at - 0.05 && p < c.at + 0.01) ? "type" : "idle", a: 1, seated: true };
-  if (p < 0.42) return { x: SEAT2, pose: "idle", a: 1, seated: false };
-  if (p < 0.52) return { x: lerp(SEAT2, DOORX, eio(seg(p, 0.42, 0.52))), pose: "walk", a: 1, seated: false };
-  if (p < 0.56) return { x: DOORX, pose: "hold", a: 1 - seg(p, 0.535, 0.56), seated: false };
+  if (p < 0.38) return { x: SEAT2, pose: digita(p, 0.05, 0.32), a: 1, seated: true };
+  if (p < 0.41) return { x: SEAT2, pose: "idle", a: 1, seated: false };
+  if (p < 0.51) return { x: lerp(SEAT2, DOORX, eio(seg(p, 0.41, 0.51))), pose: "walk", a: 1, seated: false };
+  if (p < 0.55) return { x: DOORX, pose: "hold", a: 1 - seg(p, 0.525, 0.55), seated: false };
   return null;
 }
 function livia(p: number): St | null {
@@ -521,113 +461,62 @@ function livia(p: number): St | null {
   if (p < 0.6) return { x: DOORX, pose: "idle", a: seg(p, 0.585, 0.6), seated: false };
   if (p < 0.67) return { x: lerp(DOORX, SEAT2, eio(seg(p, 0.6, 0.67))), pose: "walk", a: 1, seated: false };
   if (p < 0.69) return { x: SEAT2, pose: "idle", a: 1, seated: false };
-  return { x: SEAT2, pose: p > 0.88 ? "up" : CHIPS.some(c => c.from === "l" && p > c.at - 0.05 && p < c.at + 0.01) ? "type" : "idle", a: 1, seated: true };
-}
-const lap = (d: { x: number; w: number; top: number }): [number, number] => [d.x + d.w - 12, d.top - 16];
-const CABT = (n: number): [number, number] => [CAB.x + 4 + (n % 2) * 11, DRY(3 - (Math.floor(n / 2) % 4)) - 0.5];
-const HEADL = (): [number, number] => [SEAT2 - 4, 22];
-
-
-/* ---------- painel "Saber guardado": um documento por ficha, na cor de quem registrou ---------- */
-function docs(c: Ctx, p: number, t: number, tr: Tr) {
-  const x0 = 64, y0 = 7, w = 92, h = 22;
-  uBox(c, x0, y0, w, h, UI.fill, UI.border, UI.shadow);
-  uText(c, x0 + 5, y0 + 8.6, 5.2, tr("SABER GUARDADO", "KNOWLEDGE KEPT"), X.azulE);
-  const reg = CHIPS.filter(q => q.to === "c"), n = reg.filter(q => p >= q.at + FLY).length;
-  uText(c, x0 + w - 5, y0 + 18.4, 7, `${n}`, UI.ink, "right");
-  const DOC = ["####.", "#..##", "#...#", "#.#.#", "#...#", "#####"], FILL = ["####.", "#####", "#####", "#####", "#####", "#####"];
-  reg.forEach((q, i) => {
-    const x = x0 + 5 + i * 7.6, y = y0 + 11.2, on = p >= q.at + FLY, bump = on ? Math.max(0, 1 - (p - q.at - FLY) / 0.03) : 0;
-    const keep = q.col === RC && p > 0.47 && p < 0.66;
-    c.save(); c.translate(x + 2.6, y + 3.2); c.scale(1 + bump * 0.4, 1 + bump * 0.4); c.translate(-x - 2.6, -y - 3.2);
-    if (on) { uGrid(c, FILL, x, y, 1.05, q.col); uGrid(c, ["....", "....", ".##.", "....", ".##."], x + 0.4, y, 1.05, "#ffffff"); }
-    else uGrid(c, DOC, x, y, 1.05, "#c9d6f5");
-    if (keep) { const ga = c.globalAlpha; c.globalAlpha = ga * (0.4 + 0.4 * Math.sin(t * 7)); c.strokeStyle = X.azulC; c.lineWidth = 0.8; c.strokeRect(x - 1, y - 1, 7.2, 8.4); c.globalAlpha = ga; }
-    c.restore();
-  });
+  return { x: SEAT2, pose: p > 0.88 ? "up" : digita(p, 0.79, 0.86), a: 1, seated: true };
 }
 
 const CY = 16;
 export function drawPraxisEscritorio(cv: HTMLCanvasElement, t: number, tr: Tr) {
-  frame(cv, t, CY, "#dfe6f5", (p) => {
-    put(wall(), 0, 0);
+  frame(cv, t, CY, CLARO.wall, (p) => {
     const f = Math.floor(t * 6);
-    // gavetas acendem conforme as fichas chegam; quando o Rafael sai, as dele pulsam
-    const arrived = CHIPS.filter(c => c.to === "c" && p >= c.at + FLY);
-    const pulse = seg(p, 0.44, 0.48) * (1 - seg(p, 0.62, 0.66));
-    for (let k = 0; k < 4; k++) {
-      const got = arrived.slice(k * 2, k * 2 + 2);
-      if (!got.length) continue;
-      const yy = DRY(3 - k), hasR = got.some(c => c.col === RC);
-      alpha(0.5 + (hasR ? pulse * (0.3 + 0.3 * Math.sin(t * 7)) : 0), () => { px(CAB.x + 4, yy + 1, CAB.w - 8, 7, X.azulC); px(CAB.x + 10, yy + 2, 8, 3, "#eaf1ff"); });
-      got.forEach((c, i) => { px(CAB.x + 5 + i * 15, yy + 2, 3, 5, c.col); px(CAB.x + 5 + i * 15, yy + 2, 3, 1, ramp(c.col).l); });
-    }
-    alpha(0.55 + 0.45 * Math.sin(t * 2.4), () => px(CAB.x + 2, CAB.y + 1, CAB.w - 4, 1, "#eaf1ff"));
-    if (pulse > 0) alpha(pulse * (0.5 + 0.4 * Math.sin(t * 7)), () => { px(CAB.x - 1, CAB.y - 1, CAB.w + 2, 1, X.azulC); px(CAB.x - 1, CAB.y + CAB.h, CAB.w + 2, 1, X.azulC); px(CAB.x - 1, CAB.y, 1, CAB.h, X.azulC); px(CAB.x + CAB.w, CAB.y, 1, CAB.h, X.azulC); });
-    put(PLANT(), 124, WALL - 26); put(CACTUS(), WIN.x + WIN.w - 6, WIN.y + WIN.h - 3);
-    // relógio e calendário: o tempo corre enquanto a mesa está vazia
-    const fast = p > 0.545 && p < 0.6;
-    { const cx = DOORX, cy = 13; ell(cx, cy + 0.6, 4.4, 4.4, "#a9b6d6"); ell(cx, cy, 4.4, 4.4, "#3a4466"); ell(cx, cy, 3.4, 3.4, "#f6f8ff"); px(cx - 0.5, cy - 3, 1, 1, "#9aa3bf"); px(cx - 0.5, cy + 2, 1, 1, "#9aa3bf"); px(cx - 3, cy - 0.5, 1, 1, "#9aa3bf"); px(cx + 2, cy - 0.5, 1, 1, "#9aa3bf");
-      const a1 = fast ? t * 30 : t * 0.5, a2 = fast ? t * 3 : 0.9;
-      line(cx, cy, cx + Math.cos(a1) * 2.6, cy + Math.sin(a1) * 2.6, EYE); line(cx, cy, cx + Math.cos(a2) * 1.6, cy + Math.sin(a2) * 1.6, X.verm); }
-    { const kx = 46, ky = 24; px(kx, ky, 8, 10, "#f6f8ff"); px(kx, ky, 8, 3, "#e8457a"); px(kx + 1, ky - 1, 1, 2, "#3a4466"); px(kx + 6, ky - 1, 1, 2, "#3a4466");
-      for (let q = 0; q < 3; q++) px(kx + 1, ky + 4 + q * 2, q === 1 ? 4 : 6, 1, "#9aa3bf");
-      if (fast) { const k = (t * 5) % 1; alpha(1 - k, () => px(kx, ky + 3 - R(k * 7), 8, R(7 - k * 5), "#e9eef8")); } }
+    // claro no trabalho, noite quando ele vai embora, claro de novo com a Lívia, azul no fim
+    const M: [number, Tom, Tom][] = [[0.45, CLARO, NOITE], [0.6, NOITE, CLARO], [0.86, CLARO, AZUL]];
+    let atual = M[0];
+    for (const m of M) if (p >= m[0]) atual = m;
+    const k = seg(p, atual[0], atual[0] + 0.06), tom = k > 0.45 ? atual[2] : atual[1];
+    ambiente(atual[1], atual[2], k);
     // porta: abre quando alguém passa
-    const open = Math.max(seg(p, 0.5, 0.52) * (1 - seg(p, 0.56, 0.58)), seg(p, 0.565, 0.585) * (1 - seg(p, 0.615, 0.635)));
-    px(DOOR.x, DOOR.top, DOOR.w, WALL - DOOR.top, "#2b3656");
-    if (open > 0) { px(DOOR.x + 1, DOOR.top + 1, DOOR.w - 2, WALL - DOOR.top - 1, "#3a4670"); alpha(0.5, () => px(DOOR.x + 2, WALL - 8, DOOR.w - 4, 8, "#f6e3b0")); }
-    const lw = R(DOOR.w * (1 - 0.72 * eo(open)));
-    px(DOOR.x, DOOR.top, lw, WALL - DOOR.top, "#9a6a46"); px(DOOR.x, DOOR.top, lw, 1, "#b8845a");
-    if (lw > 6) { px(DOOR.x + 2, DOOR.top + 3, lw - 4, 16, "#8a5a3c"); px(DOOR.x + 2, DOOR.top + 23, lw - 4, 18, "#8a5a3c"); px(DOOR.x + 3, DOOR.top + 4, lw - 6, 14, "#a8744e"); px(DOOR.x + 3, DOOR.top + 24, lw - 6, 16, "#a8744e"); px(DOOR.x + lw - 3, DOOR.top + 22, 2, 2, "#f2c94c"); }
-    else px(DOOR.x + lw - 1, DOOR.top, 1, WALL - DOOR.top, "#6e4628");
-    // Helena: cadeira, ela e a mesa
-    chair(SEAT1);
-    const busyH = CHIPS.some(c => c.from === "h" && p > c.at - 0.05 && p < c.at + 0.01);
-    const bye = p > 0.49 && p < 0.545;
+    const open = Math.max(seg(p, 0.49, 0.51) * (1 - seg(p, 0.55, 0.57)), seg(p, 0.565, 0.585) * (1 - seg(p, 0.615, 0.635)));
+    px(DOOR.x - 1, DOOR.top - 1, DOOR.w + 2, WALL - DOOR.top + 1, tom.edge);
+    px(DOOR.x, DOOR.top, DOOR.w, WALL - DOOR.top, open > 0 ? "#ffe7b3" : tom.floor);
+    const lw = R(DOOR.w * (1 - 0.78 * eo(open)));
+    px(DOOR.x, DOOR.top, lw, WALL - DOOR.top, "#3a63d8"); px(DOOR.x, DOOR.top, 1, WALL - DOOR.top, "#5d84ee"); px(DOOR.x + lw - 1, DOOR.top, 1, WALL - DOOR.top, "#2b4db4");
+    if (lw > 6) px(DOOR.x + lw - 4, DOOR.top + 21, 2, 2, "#ffffff");
+    pontos(p, t, tom);
+    // o que ficou desce do desenho para a Lívia, ponto a ponto
+    if (p > 0.685 && p < 0.8) for (let i = 0; i < 70; i++) {
+      const a = 0.69 + hash(i, 21) * 0.06, u = seg(p, a, a + 0.045);
+      if (u <= 0 || u >= 1) continue;
+      const o = LUG.rafael[Math.floor(hash(i, 23) * N)];
+      for (let s = 1; s >= 0; s--) {
+        const e = eio(Math.max(0, u - s * 0.07)), x = lerp(o[0], SEAT2 + 2, e), y = lerp(o[1], 32, e) - Math.sin(e * PI) * (14 + hash(i, 25) * 10);
+        alpha(s ? 0.35 : 1, () => px(x, y, 1, 1, tom.dot));
+      }
+    }
+    // Helena
+    const bye = p > 0.48 && p < 0.54, busyH = p > 0.05 && p < 0.33;
+    put(CHAIR(), SEAT1 - 9, 39);
     put(person("helena", bye ? "wave" : busyH ? "type" : p > 0.9 ? "up" : "idle", f, p > 0.88 || bye ? "happy" : t % 3.1 < 0.12 ? "blink" : "n"), SEAT1 - 11, WALL - 35);
-    desk(D1, "#f2994a", 1, t);
-    // mesa do Rafael (depois da Lívia)
-    chair(SEAT2);
+    mesa(D1, true);
+    // a mesa do Rafael, depois da Lívia
+    put(CHAIR(), SEAT2 - 9, 39);
     const rf = rafael(p), lv = livia(p);
-    const rFace: Face = p > 0.5 && p < 0.545 ? "happy" : t % 2.7 < 0.12 ? "blink" : "n";
-    const lFace: Face = p > 0.78 ? "happy" : t % 2.9 < 0.12 ? "blink" : "n";
-    const drawWho = (who: Who, st: St, carry: boolean, face: Face) => {
+    const pega = D2.x - 1, leva = !!rf && !rf.seated && rf.x < pega;
+    const mostra = (who: Who, st: St, carry: boolean, face: Face) => {
       const bob = st.pose === "walk" && f % 2 ? -1 : 0, y = st.seated ? WALL - 35 : WALL - 32;
       alpha(st.a, () => {
         put(person(who, carry ? "hold" : st.pose, f, face), st.x - 11, y + bob);
         if (carry) put(BOXSP(), st.x - 7, y + 16 + bob);
       });
     };
-    if (rf) drawWho("rafael", rf, !rf.seated && rf.x < D2.x - 2, rFace);
-    if (lv) drawWho("livia", lv, false, lFace);
-    const ocupada = !!(rf && rf.seated) || !!(lv && lv.seated);
-    desk(D2, p < 0.355 ? "#8fb3f0" : p > 0.74 ? "#4ade80" : null, ocupada ? (lv ? seg(p, 0.69, 0.72) : 1) : 0, t);
-    // a caixa aparece na mesa antes de ele levantar
-    // a caixa espera no chão, ao lado da mesa, e ele a pega quando passa
-    const pegou = !!rf && !rf.seated && rf.x < D2.x - 2;
-    if (p > 0.355 && p < 0.56 && !pegou) put(BOXSP(), D2.x - 14, WALL - 14 - R((1 - eo(seg(p, 0.355, 0.37))) * 5));
-    sparks(D2.x + 13, D2.top - 4, seg(p, 0.74, 0.78), 8, 5, [X.verde, WHITE]);
-    // fichas voando com rastro
-    let ci = 0;
-    CHIPS.forEach((c, n) => {
-      const idx = c.to === "c" ? ci++ : -1;
-      const k = seg(p, c.at, c.at + FLY);
-      if (k <= 0 || k >= 1) return;
-      const a = c.from === "h" ? lap(D1) : c.from === "c" ? CABT((n - 8) * 2 % 8) : lap(D2);
-      const b = c.to === "c" ? CABT(idx) : HEADL();
-      const hgt = c.from === "r" || c.to === "l" ? 16 : 10;
-      for (let s = 3; s >= 0; s--) {
-        const kk = Math.max(0, k - s * 0.045), e = eio(kk), x = lerp(a[0], b[0], e), y = lerp(a[1], b[1], e) - Math.sin(kk * PI) * hgt;
-        if (s) alpha(0.3 / s, () => px(x + 3, y + 3, 3, 3, c.col)); else put(CHIP(c.col, c.g), x, y);
-      }
-    });
-    CHIPS.forEach(c => { if (c.to === "l") sparks(SEAT2, 26, seg(p, c.at + FLY, c.at + FLY + 0.035), 10, 8, [c.col, WHITE]); });
-    arrived.forEach((c, i) => { const [x, y] = CABT(i); sparks(x + 4, y + 4, seg(p, c.at + FLY, c.at + FLY + 0.03), 8, 5, [c.col, WHITE]); });
-    if (p > 0.88) for (let q = 0; q < 5; q++) twinkle(30 + q * 20, 12 + (q % 2) * 8, Math.max(0, Math.sin(t * 4 + q * 1.6)) * seg(p, 0.88, 0.91));
-    void hash; void CW; void CH;
+    if (rf?.seated) mostra("rafael", rf, false, t % 2.7 < 0.12 ? "blink" : "n");
+    if (lv?.seated) mostra("livia", lv, false, p > 0.78 ? "happy" : t % 2.9 < 0.12 ? "blink" : "n");
+    mesa(D2, !!rf?.seated || (!!lv?.seated && p > 0.7));
+    // a caixa espera no chão, ao lado da mesa, e ele a pega quando passa; de pé, todos passam na frente da mesa
+    if (p > 0.355 && p < 0.55 && !leva && rf) put(BOXSP(), D2.x - 16, WALL - 12 - R((1 - eo(seg(p, 0.355, 0.37))) * 5));
+    if (rf && !rf.seated) mostra("rafael", rf, leva, p > 0.49 && p < 0.54 ? "happy" : "n");
+    if (lv && !lv.seated) mostra("livia", lv, false, "n");
+    if (p > 0.745) sparks(SEAT2, 24, seg(p, 0.745, 0.79), 12, 9, [tom.dot, tom.dot2]);
   }, (c: Ctx, p) => {
-    docs(c, p, p * CY, tr);
     balloon(c, p * CY, p, [
       [0, tr("Cada um sabe|uma parte.", "Everyone knows|a piece.")],
       [0.07, tr("Tudo vira registro|no Praxis.", "It all becomes a|record in Praxis.")],
@@ -636,6 +525,6 @@ export function drawPraxisEscritorio(cv: HTMLCanvasElement, t: number, tr: Tr) {
       [0.575, tr("Dias depois,|chega a Lívia.", "Days later,|Lívia arrives.")],
       [0.7, tr("No 1º dia, ela já|tem tudo à mão.", "On day one, it's|all at hand.")],
       [0.86, tr("O que a equipe|sabe, fica.", "What the team|knows, stays.")],
-    ], [12, 104]);
+    ], [118, 104]);
   });
 }

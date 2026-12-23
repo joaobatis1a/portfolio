@@ -351,11 +351,12 @@ function LimpattackEffect() {
   return <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
 }
 
-// Benevo: varal de roldana entre dois sobrados do Recife Antigo, em pixel art como o card do LimpAttack.
-// Ana puxa o varal, as peças atravessam a rua e a Carla pega o vestido rosa (desenho em benevoVaral.ts)
-function BenevoEffect() {
+// Cena em pixel art desenhada em canvas. "still" é o segundo mostrado quando a animação está congelada (Frontista).
+function PixelScene({ draw, still }: { draw: (cv: HTMLCanvasElement, t: number, tr: (pt: string, en: string) => string) => void; still?: number }) {
   const { t: tr } = useLang();
-  const t = useClock();
+  const clock = useClock();
+  const frozen = useContext(ClockFps) === 0;
+  const t = frozen && still !== undefined ? still : clock;
   const ref = useRef<HTMLCanvasElement>(null);
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
@@ -364,46 +365,22 @@ function BenevoEffect() {
     return () => { alive = false; };
   }, []);
   useEffect(() => {
-    if (ref.current) drawBenevoVaral(ref.current, t, tr);
-  }, [t, tr, fontsReady]);
+    if (ref.current) draw(ref.current, t, tr);
+  }, [draw, t, tr, fontsReady]);
   return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
+
+// Benevo: varal de roldana entre dois sobrados do Recife Antigo, em pixel art como o card do LimpAttack.
+// Ana puxa o varal, as peças atravessam a rua e a Carla pega o vestido rosa (desenho em benevoVaral.ts)
+const BenevoEffect = () => <PixelScene draw={drawBenevoVaral} />;
 
 // PONTE: vista de cima da mesa, três empresas carimbam o Ponte Pass da Ana, ele sobe de nível e vira
 // para mostrar o QR (desenho em ponteCarimbo.ts, no mesmo motor de pixel do Benevo)
-function PonteEffect() {
-  const { t: tr } = useLang();
-  const t = useClock();
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [fontsReady, setFontsReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
-    return () => { alive = false; };
-  }, []);
-  useEffect(() => {
-    if (ref.current) drawPonteCarimbo(ref.current, t, tr);
-  }, [t, tr, fontsReady]);
-  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
-}
+const PonteEffect = () => <PixelScene draw={drawPonteCarimbo} />;
 
-// Praxis: a parede do escritório da Alvorada Verde. O Rafael sai com a caixa e o que ele sabia fica nas gavetas;
+// Praxis: os pontos guardam o que a equipe registra. O Rafael sai com a caixa e o desenho dele fica na parede;
 // a Lívia senta na mesa dele e recebe tudo (desenho em praxisEscritorio.ts, no mesmo motor de pixel do Benevo)
-function PraxisEffect() {
-  const { t: tr } = useLang();
-  const t = useClock();
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [fontsReady, setFontsReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
-    return () => { alive = false; };
-  }, []);
-  useEffect(() => {
-    if (ref.current) drawPraxisEscritorio(ref.current, t, tr);
-  }, [t, tr, fontsReady]);
-  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
-}
+const PraxisEffect = () => <PixelScene draw={drawPraxisEscritorio} still={12.6} />;
 
 // Kairos: pixel barbershop — the pole spins, the scissors snip, the chair frees up
 function KairosEffect() {
@@ -525,21 +502,7 @@ const SVG_STYLE = { position: "absolute" as const, inset: 0, width: "100%", heig
 
 // Confluência: o mapa 3D do Recife em pixel art isométrica, onde o Capibaribe encontra o Beberibe. Um relato cai na
 // Rua da Aurora, os vizinhos apoiam, a coluna sobe, a consulta passa e a obra é entregue (desenho em confluenciaMapa.ts)
-function ConfluenciaEffect() {
-  const { t: tr } = useLang();
-  const t = useClock();
-  const ref = useRef<HTMLCanvasElement>(null);
-  const [fontsReady, setFontsReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    document.fonts.ready.then(() => { if (alive) setFontsReady(true); });
-    return () => { alive = false; };
-  }, []);
-  useEffect(() => {
-    if (ref.current) drawConfluenciaMapa(ref.current, t, tr);
-  }, [t, tr, fontsReady]);
-  return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
-}
+const ConfluenciaEffect = () => <PixelScene draw={drawConfluenciaMapa} />;
 
 // Nyxa: obras em pixel com preço ao vivo, o tempo real passando e muitos cliques virando um pedido só
 function NyxaEffect() {
