@@ -2,8 +2,8 @@
    Mesmo motor de pixel do Praxis (132x84 células), com os blocos chapados do sistema: preto, dourado e osso.
    No domingo à noite o Bruno marca pelo celular; a hora que ele toca cresce e vira a barbearia, a agenda do
    Marcos se preenche sozinha e, na segunda, ele chega na hora certa e senta. A hora gigante conduz tudo. */
-import { CW, CH, R, EYE, WHITE, alpha, clip, eio, eo, frame, lerp, mix, px, put, ramp, seg, sparks, spr, uBox, uText } from "./praxisEscritorio";
-import type { Ctx, Face, Shape, Tr } from "./praxisEscritorio";
+import { CW, CH, R, EYE, WHITE, alpha, clip, eio, eo, frame, lerp, mix, px, put, ramp, seg, sparks, spr, uText } from "./praxisEscritorio";
+import type { Ctx, Face, Shape } from "./praxisEscritorio";
 
 const OURO = "#b8893b", OSSO = "#e9e1cf", TINTA = "#0e0d0b";
 const CHAO = 62;
@@ -109,7 +109,7 @@ function algarismo(ch: string, x: number, y: number, c: string) {
   if (s.includes("c")) px(x + 7, y + 12, 4, s.includes("d") ? 11 : 12, c);
 }
 const HORAS: [number, string][] = [[0, "22:47"], [0.415, "23:30"], [0.437, "02:15"], [0.459, "05:40"], [0.481, "07:55"], [0.503, "09:20"], [0.527, "09:59"], [0.56, "10:00"]];
-const HX = 51, HY = 2;
+const HX = 42, HY = 2;
 function horaGigante(p: number, c: string) {
   let i = 0;
   HORAS.forEach(([a], k) => { if (p >= a) i = k; });
@@ -186,17 +186,8 @@ function barbearia(p: number, t: number, f: number) {
   if (p > 0.7) sparks(CX, 32, seg(p, 0.7, 0.75), 14, 14, [OSSO, TINTA]);
 }
 
-function fala(c: Ctx, t: number, p: number, falas: [number, string][], borda = TINTA, x = 108) {
-  let i = 0;
-  falas.forEach(([a], q) => { if (p >= a) i = q; });
-  const [a0, txt] = falas[i], dito = txt.slice(0, R(txt.length * seg(p, a0, a0 + 0.045))), [l1, l2 = ""] = dito.split("|");
-  uBox(c, x, 104, 100, 29, OSSO, borda, "#6e4f1d");
-  uText(c, x + 5, 116.6, 7.4, l1, TINTA, "left", 500); uText(c, x + 5, 127.6, 7.4, l2, TINTA, "left", 500);
-  if (dito.length === txt.length && Math.floor(t * 3) % 2 === 0) { c.fillStyle = OURO; c.beginPath(); c.moveTo(x + 92, 126); c.lineTo(x + 97, 126); c.lineTo(x + 94.5, 129.5); c.fill(); }
-}
-
 const CICLO = 16;
-export function drawKairosHora(cv: HTMLCanvasElement, t: number, tr: Tr) {
+export function drawKairosHora(cv: HTMLCanvasElement, t: number) {
   frame(cv, t, CICLO, TINTA, (p) => {
     const f = Math.floor(t * 6), k = eio(seg(p, ABRE, ABRE + 0.055));
     if (k < 1) casa(p, t);
@@ -207,20 +198,14 @@ export function drawKairosHora(cv: HTMLCanvasElement, t: number, tr: Tr) {
     }
   }, (c: Ctx, p) => {
     const loja = p > ABRE + 0.045, U = 220 / CW, V = 140 / CH;
+    // o Bruno passa na frente da agenda: o texto não desenha onde ele está
+    c.save();
+    if (p > 0.585 && p < 0.685) { const x = lerp(PORTA.x + 7.5, CX, eio(seg(p, 0.595, 0.68))); for (const [y, w, h] of [[CHAO - 28, 13, 15], [CHAO - 14, 15, 14]]) { c.beginPath(); c.rect(0, 0, 220, 140); c.rect((x - w / 2) * U, y * V, w * U, h * V); c.clip("evenodd"); } }
     if (loja) LINHAS.forEach(([h, n], k) => {
       const y = (R(LY + k * (LH + 1)) + 5.3) * V, a = k === 1 ? seg(p, 0.375, 0.39) : 1, o = c.globalAlpha;
       uText(c, (LX + 2) * U, y, 6.6, h, k === 1 && p < 0.37 ? TINTA : OSSO);
       c.globalAlpha = o * a; uText(c, (LX + LW - 2) * U, y, 6.6, n, k === 1 ? "#f0c777" : OSSO, "right"); c.globalAlpha = o;
     });
-    const FALAS: [number, string][] = [
-      [0, tr("Domingo à noite,|ele quer um horário.", "Sunday night,|he wants a slot.")],
-      [0.1, tr("Ele marca pelo link,|sem chamar ninguém.", "He books by link,|no calls needed.")],
-      [0.335, tr("O barbeiro vê|na mesma hora.", "The barber sees it|right away.")],
-      [0.44, tr("A agenda cuida|do resto.", "The schedule does|the rest.")],
-      [0.565, tr("Segunda, dez horas.|Ele chega.", "Monday, ten a.m.|He walks in.")],
-      [0.7, tr("Sem fila.|Sem espera.", "No line.|No waiting.")],
-      [FIM, tr("A hora|é agora.", "The time|is now.")],
-    ];
-    fala(c, t, p, FALAS, loja ? TINTA : OURO);
+    c.restore();
   });
 }
