@@ -3,9 +3,10 @@ import "./Projects.css";
 import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
 import { drawBenevoVaral } from "./benevoVaral";
-import { drawPraxisEscritorio } from "./praxisEscritorio";
+import { drawPraxisPontos } from "./praxisPontos";
+import { drawKairosHora } from "./kairosHora";
 import { drawConfluenciaMapa } from "./confluenciaMapa";
-import { drawPonteCarimbo } from "./ponteCarimbo";
+import { drawPontePass } from "./pontePass";
 
 /* ── Per-project card effects ── */
 
@@ -374,90 +375,14 @@ function PixelScene({ draw, still }: { draw: (cv: HTMLCanvasElement, t: number, 
 // Ana puxa o varal, as peças atravessam a rua e a Carla pega o vestido rosa (desenho em benevoVaral.ts)
 const BenevoEffect = () => <PixelScene draw={drawBenevoVaral} />;
 
-// PONTE: vista de cima da mesa, três empresas carimbam o Ponte Pass da Ana, ele sobe de nível e vira
-// para mostrar o QR (desenho em ponteCarimbo.ts, no mesmo motor de pixel do Benevo)
-const PonteEffect = () => <PixelScene draw={drawPonteCarimbo} />;
+// PONTE: o Ponte Pass ocupa a tela, recebe os três selos e vira para mostrar o QR (pontePass.ts)
+const PonteEffect = () => <PixelScene draw={drawPontePass} still={9.8} />;
 
-// Praxis: os pontos guardam o que a equipe registra. O Rafael sai com a caixa e o desenho dele fica na parede;
-// a Lívia senta na mesa dele e recebe tudo (desenho em praxisEscritorio.ts, no mesmo motor de pixel do Benevo)
-const PraxisEffect = () => <PixelScene draw={drawPraxisEscritorio} still={12.6} />;
+// Praxis: os mesmos pontos escrevem cada frase e desenham o que ela diz (praxisPontos.ts)
+const PraxisEffect = () => <PixelScene draw={drawPraxisPontos} still={11.2} />;
 
-// Kairos: pixel barbershop — the pole spins, the scissors snip, the chair frees up
-function KairosEffect() {
-  const { t: tr } = useLang();
-  const t = useClock();
-
-  const gap = 1.5 + Math.max(0, Math.sin(t * 6)) * 3.5;
-  const poleOffset = (t * 12) % 10;
-  const done = Math.sin(t * 0.8) > 0.55;
-  const G = "rgba(244,63,94,";
-  const GL = "rgba(253,164,175,";
-
-  return (
-    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} viewBox="0 0 220 140" shapeRendering="crispEdges">
-      {[[24, 16], [188, 14], [150, 24], [40, 32], [198, 46], [14, 54]].map(([sx, sy], i) => (
-        <rect key={i} x={sx} y={sy} width="2" height="2" fill={`${G}0.4)`} opacity={0.25 + 0.5 * Math.abs(Math.sin(t * 1.1 + i))} />
-      ))}
-
-      {Array.from({ length: 12 }, (_, i) => (
-        <rect key={i} x={i * 18} y={112} width="17" height="5" fill={i % 2 === 0 ? `${G}0.10)` : `${G}0.05)`} />
-      ))}
-      <line x1="0" y1="112" x2="220" y2="112" stroke={`${G}0.25)`} strokeWidth="1" />
-
-      {/* barber pole */}
-      <rect x="18" y="44" width="11" height="5" fill={`${GL}0.9)`} />
-      <rect x="18" y="88" width="11" height="5" fill={`${GL}0.9)`} />
-      <rect x="19" y="49" width="9" height="39" fill="rgba(10,14,20,0.8)" />
-      {Array.from({ length: 5 }, (_, i) => {
-        const y = 49 + ((i * 10 + poleOffset) % 39);
-        return <rect key={i} x="19" y={y} width="9" height="4" fill={`${G}0.85)`} />;
-      })}
-      <rect x="19" y="49" width="3" height="39" fill={`${GL}0.15)`} />
-
-      {/* chair + client */}
-      <g transform="translate(118,0)">
-        <rect x="-14" y="98" width="28" height="6" fill={`${G}0.5)`} />
-        <rect x="-4" y="88" width="8" height="12" fill={`${G}0.4)`} />
-        <rect x="-16" y="80" width="32" height="9" fill={`${G}0.6)`} />
-        <rect x="-16" y="48" width="7" height="33" fill={`${G}0.55)`} />
-        <rect x="-7" y="60" width="19" height="20" fill={`${GL}0.8)`} />
-        <rect x="-3" y="43" width="12" height="13" fill="rgba(232,202,172,0.92)" />
-        <rect x="-4" y="39" width="14" height="5" fill="rgba(58,42,26,0.9)" />
-      </g>
-
-      {/* barber + scissors */}
-      <g transform="translate(150,0)">
-        <rect x="-4" y="62" width="12" height="20" fill={`${G}0.7)`} />
-        <rect x="-2" y="48" width="10" height="12" fill="rgba(232,202,172,0.92)" />
-        <rect x="-3" y="44" width="12" height="5" fill="rgba(30,22,14,0.9)" />
-        <rect x="-16" y="60" width="13" height="3" fill="rgba(232,202,172,0.85)" />
-        <g transform="translate(-22,60)">
-          <rect x="0" y={-gap} width="11" height="1.5" fill={`${GL}0.95)`} />
-          <rect x="0" y={gap} width="11" height="1.5" fill={`${GL}0.95)`} />
-          <rect x="10" y={-gap - 1.5} width="2.5" height="3" fill={`${G}0.9)`} />
-          <rect x="10" y={gap - 1.5} width="2.5" height="3" fill={`${G}0.9)`} />
-        </g>
-      </g>
-
-      {[0, 1, 2, 3].map(i => {
-        const fall = (t * 28 + i * 34) % 58;
-        return <rect key={i} x={112 + i * 5} y={46 + fall} width="1.5" height="1.5" fill="rgba(58,42,26,0.7)" opacity={1 - fall / 58} />;
-      })}
-
-      {done && [[116, 40], [124, 33], [108, 36]].map(([sx, sy], i) => (
-        <g key={i} opacity={0.5 + 0.4 * Math.sin(t * 8 + i)}>
-          <rect x={sx} y={sy - 2} width="1.5" height="5" fill={`${GL}0.95)`} />
-          <rect x={sx - 2} y={sy} width="5" height="1.5" fill={`${GL}0.95)`} />
-        </g>
-      ))}
-
-      <rect x="64" y="4" width="92" height="12" rx="2" fill={`${G}0.08)`} stroke={`${G}0.2)`} strokeWidth="0.5" />
-      <text x="110" y="13" textAnchor="middle" fill={`${GL}0.65)`} fontSize="6.5" fontFamily="monospace" letterSpacing="0.5">
-        {done ? tr("CADEIRA LIVRE", "CHAIR FREE") : tr("CORTE EM ANDAMENTO", "CUT IN PROGRESS")}
-      </text>
-    </svg>
-  );
-}
+// Kairos: a hora que o cliente toca no celular cresce e vira a barbearia
+const KairosEffect = () => <PixelScene draw={drawKairosHora} still={12.6} />;
 
 // Relógio compartilhado pelos efeitos novos: segundos desde a montagem
 /* Quadros por segundo das animações: 60 no mapa, menos no carrossel do Frontista (várias ao mesmo tempo) */
@@ -903,7 +828,7 @@ const PER_PAGE = 10;
 
 /* personalidade de cada projeto: cor, segunda cor da marca, fonte do repositório e cor do texto sobre a cor */
 const THEME: Record<string, { c: string; c2: string; on: string; f: string; w: number; st?: string; ls: string; tt?: string; fs: number }> = {
-  kairos:      { c: "#f43f5e", c2: "#fda4af", on: "#fff",    f: "'Big Shoulders'", w: 800, tt: "uppercase", ls: ".01em", fs: 1 },
+  kairos:      { c: "#b8893b", c2: "#e9e1cf", on: "#0e0d0b",    f: "'Big Shoulders'", w: 800, tt: "uppercase", ls: ".01em", fs: 1 },
   praxis:      { c: "#14b8a6", c2: "#4f7df9", on: "#02130a", f: "'Geist'", w: 700, ls: "-.045em", fs: .82 },
   confluencia: { c: "#f5b800", c2: "#fef08a", on: "#1a1400", f: "'Bricolage Grotesque'", w: 700, ls: "-.03em", fs: .92 },
   nyxa:        { c: "#d28a4c", c2: "#f0c496", on: "#140d0a", f: "'Roboto Mono'", w: 700, tt: "uppercase", ls: "-.05em", fs: .7 },
