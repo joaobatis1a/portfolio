@@ -5,7 +5,7 @@ import { useLang, type L10n } from "../i18n/context";
 import { drawBenevoVaral } from "./benevoVaral";
 import { drawPraxisPontos } from "./praxisPontos";
 import { drawKairosHora } from "./kairosHora";
-import { drawConfluenciaMapa } from "./confluenciaMapa";
+import { drawConfluenciaCidade } from "./confluenciaCidade";
 import { drawPontePass } from "./pontePass";
 
 /* ── Per-project card effects ── */
@@ -425,9 +425,8 @@ function EffectLabel({ text, color, light }: { text: string; color: string; ligh
 
 const SVG_STYLE = { position: "absolute" as const, inset: 0, width: "100%", height: "100%", pointerEvents: "none" as const };
 
-// Confluência: o mapa 3D do Recife em pixel art isométrica, onde o Capibaribe encontra o Beberibe. Um relato cai na
-// Rua da Aurora, os vizinhos apoiam, a coluna sobe, a consulta passa e a obra é entregue (desenho em confluenciaMapa.ts)
-const ConfluenciaEffect = () => <PixelScene draw={drawConfluenciaMapa} />;
+// Confluência: cada vizinho que apoia levanta o problema, o terreno vira praça e o texto é um letreiro da cidade (confluenciaCidade.ts)
+const ConfluenciaEffect = () => <PixelScene draw={drawConfluenciaCidade} still={12.4} />;
 
 // Nyxa: obras em pixel com preço ao vivo, o tempo real passando e muitos cliques virando um pedido só
 function NyxaEffect() {

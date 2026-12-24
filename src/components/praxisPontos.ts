@@ -11,11 +11,11 @@ const NOITE: Tom = { fundo: "#050a18", malha: "#17213f", ponto: "#7ea2ff", claro
 const AZUL: Tom = { fundo: "#1f55d6", malha: "#3b6ce4", ponto: "#ffffff", claro: "#ffffff", sombra: "#143c9e" };
 
 /* letras 5x7, cada linha em 5 bits */
-const LETRA: Record<string, string> = {
+export const LETRA: Record<string, string> = {
   A: "0E11111F111111", B: "1E11111E11111E", C: "0E11101010110E", D: "1E11111111111E", E: "1F10101E10101F", F: "1F10101E101010",
   G: "0E11101711110F", I: "0E04040404040E", K: "11121418141211", L: "1010101010101F", M: "111B1515111111", N: "11191515131111",
   O: "0E11111111110E", R: "1E11111E141211", S: "0F10100E01011E", T: "1F040404040404", U: "1111111111110E", V: "11111111110A04",
-  W: "11111115151B11", Y: "11110A04040404",
+  W: "11111115151B11", Y: "11110A04040404", Z: "1F01020408101F", P: "1E11111E101010",
 };
 const Z = 3;
 function escrita(linhas: string[]): Pt[] {
