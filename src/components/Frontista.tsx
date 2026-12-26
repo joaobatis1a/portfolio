@@ -225,6 +225,7 @@ export default function Frontista() {
     const [mobile, setMobile] = useState(false);
     const [still, setStill] = useState(false);
     const [inView, setInView] = useState(false);
+    const [titulo, setTitulo] = useState(false);
     const [vw, setVw] = useState(() => (typeof window === "undefined" ? 1440 : window.innerWidth));
 
     useEffect(() => {
@@ -251,8 +252,12 @@ export default function Frontista() {
             window.dispatchEvent(new CustomEvent("starfield-freeze", { detail: e.isIntersecting })), { rootMargin: "-30% 0px -30% 0px" });
         const rows = sectionRef.current?.querySelector(".ft-rows");
         if (rows) freeze.observe(rows);
+        // O nome só se abre quando já dá para ver; saiu da tela, fecha para abrir de novo na volta
+        const abre = new IntersectionObserver(([e]) => setTitulo(e.isIntersecting), { rootMargin: "0px 0px -18% 0px" });
+        const nome = sectionRef.current?.querySelector(".ft-title");
+        if (nome) abre.observe(nome);
         if (sectionRef.current) obs.observe(sectionRef.current);
-        return () => { obs.disconnect(); freeze.disconnect(); window.dispatchEvent(new CustomEvent("starfield-freeze", { detail: false })); };
+        return () => { obs.disconnect(); freeze.disconnect(); abre.disconnect(); window.dispatchEvent(new CustomEvent("starfield-freeze", { detail: false })); };
     }, []);
 
     /* Loop das fileiras: velocidade base + empurrão da rolagem (rolar para cima inverte).
@@ -300,8 +305,12 @@ export default function Frontista() {
             {/* Cabeçalho */}
             <div className="relative z-10 px-4 mb-12 text-center"
                 style={{ opacity: inView ? 1 : 0, transform: inView ? "none" : "translateY(18px)", transition: "opacity 0.6s ease, transform 0.6s ease" }}>
-                <h2 className="ft-title" aria-label="Frontista">
-                    <i>&lt;</i> F<b>rontista</b> <i>/&gt;</i>
+                <h2 className={`ft-title${titulo ? " ft-title--on" : ""}`} aria-label="Frontista">
+                    <i aria-hidden="true">&lt;</i>
+                    <span className="ft-nome" aria-hidden="true">
+                        {[..."Frontista"].map((l, k) => <b key={k} style={{ "--k": k } as React.CSSProperties}><span>{l}</span></b>)}
+                    </span>
+                    <i aria-hidden="true">/&gt;</i>
                 </h2>
                 <p className="mt-4 max-w-xl mx-auto text-sm leading-relaxed text-zinc-400">
                     {t("Meu sobrenome + front-end: aqui eu documento minha evolução e explico programação para quem está começando.", "My last name + front-end: where I document my growth and explain programming to beginners.")}
@@ -352,9 +361,26 @@ export default function Frontista() {
                 @font-palette-values --ft-branco { font-family: "Frontista"; base-palette: 1; }
                 @font-palette-values --ft-preto { font-family: "Frontista"; base-palette: 2; }
                 @font-palette-values --ft-fundo { font-family: "Frontista"; base-palette: 3; }
-                .ft-title { margin: 0; font: 400 clamp(25px, 6.4vw, 52px)/1.2 "Frontista", "Bebas Neue", sans-serif; color: #00c853; white-space: nowrap; }
-                .ft-title b { font-weight: 400; font-palette: --ft-branco; color: #fff; }
-                .ft-title i { font-style: normal; font-palette: --ft-fundo; color: #006b33; }
+                /* A tag fechada </> se abre e revela o nome; depois um pulo verde corre as letras */
+                .ft-title { display: flex; justify-content: center; gap: .3em; margin: 0; font: 400 min(36px, 9vw)/1.2 "Frontista", "Bebas Neue", sans-serif; color: #00c853; white-space: nowrap; }
+                @media (min-width: 768px) { .ft-title { font-size: 48px; } }
+                .ft-title i { font-style: normal; transition: transform .75s steps(14) .25s; }
+                .ft-title i:first-child { transform: translateX(3.2em); }
+                .ft-title i:last-child { transform: translateX(-3.2em); }
+                .ft-nome { display: flex; clip-path: inset(-30% 50%); transition: clip-path .75s steps(14) .25s; }
+                .ft-title--on i:first-child, .ft-title--on i:last-child { transform: none; }
+                .ft-title--on .ft-nome { clip-path: inset(-30% 0); }
+                .ft-nome b { font-weight: 400; font-palette: --ft-branco; color: #fff; }
+                .ft-nome b:first-child { font-palette: normal; color: #00c853; }
+                .ft-nome b span { display: block; transition: transform .18s steps(3); }
+                .ft-title--on b { animation: ftPulo 4.2s steps(1) calc(1.3s + var(--k) * .09s) infinite; }
+                .ft-nome b:hover span { transform: translateY(-.2em); }
+                @keyframes ftPulo {
+                    0%, 9%, 100% { transform: none; }
+                    1.5%, 6.5% { transform: translateY(-.1em); font-palette: normal; color: #00c853; }
+                    3%, 5% { transform: translateY(-.2em); font-palette: normal; color: #00c853; }
+                }
+                .ft-still .ft-title *, .ft-still .ft-title i:first-child, .ft-still .ft-title i:last-child { animation: none; transition: none; transform: none; clip-path: none; }
                 .ft-tile--post { border: 0; border-radius: 0; }
                 .ft-post { position: absolute; inset: 0; container-type: size; overflow: hidden; background: #0f0f0f; color: #fff; }
                 .ft-post--v { background: #00c853; color: #0f0f0f; }
