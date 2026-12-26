@@ -142,6 +142,17 @@ const RITMO = 1.5; // px na horizontal para cada px rolado
 const limita = (v: number) => Math.min(1, Math.max(0, v));
 const suave = (v: number) => v * v * (3 - 2 * v);
 
+/* Maré: a cor do ano enche a letra como água. Duas ondas, a de trás mais escura e mais lenta, e uma crista clara na da frente. */
+const tom = (cor: string, com: number, q: number) => "#" + [1, 3, 5].map((k) => Math.round(parseInt(cor.slice(k, k + 2), 16) * q + com * (1 - q)).toString(16).padStart(2, "0")).join("");
+const onda = (cor: string, alto: number, crista?: string) => {
+    const d = `M0 ${60 + alto}C100 ${60 - alto} 200 ${60 - alto} 300 ${60 + alto}S500 ${60 + alto * 3} 600 ${60 + alto}`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='340' viewBox='0 0 600 340' preserveAspectRatio='none'><path fill='${cor}' d='${d}V340H0Z'/>${crista ? `<path fill='none' stroke='${crista}' stroke-width='5' d='${d}'/>` : ""}</svg>`)}")`;
+};
+const mar = (cor: string, passo: number) => ({
+    "--c": cor, "--x": `${-passo}em`, "--raso": tom(cor, 8, cor === "#ffffff" ? 0.56 : 0.46),
+    backgroundImage: `${onda(cor, 19, cor === "#ffffff" ? undefined : tom(cor, 255, 0.45))}, ${onda(tom(cor, 8, 0.72), 15)}`,
+}) as CSSProperties;
+
 export default function Training() {
     const { t, pick, lang } = useLang();
     const [viewer, setViewer] = useState<number | null>(null);
@@ -305,7 +316,7 @@ export default function Training() {
         const ro = new ResizeObserver(medir);
         ro.observe(palco);
         ro.observe(trilho);
-        const io = new IntersectionObserver(([e]) => { naTela = e.isIntersecting; if (naTela && !laco && !calmo) laco = requestAnimationFrame(ondula); });
+        const io = new IntersectionObserver(([e]) => { naTela = e.isIntersecting; raiz.classList.toggle("tj--viva", naTela); if (naTela && !laco && !calmo) laco = requestAnimationFrame(ondula); });
         io.observe(palco);
         document.fonts?.ready.then(medir);
         window.addEventListener("scroll", acorda, { passive: true });
@@ -336,9 +347,9 @@ export default function Training() {
             <div className="tj" data-cert-wall ref={viagem}>
                 <div className="tj__palco">
                     <div className="tj__ano" aria-hidden="true">
-                        <span>202</span>
-                        <span className="tj__dig"><span>{ANOS.map((a) => <i key={a.y} style={{ "--c": a.c } as CSSProperties}>{a.y[3]}</i>)}</span></span>
-                        <span className="tj__pal">{ANOS.map((a) => <i key={a.y} style={{ "--c": a.c } as CSSProperties}>{pick(a.l)}</i>)}</span>
+                        <span className="tj__mar" style={mar("#ffffff", 0)}>202</span>
+                        <span className="tj__dig"><span>{ANOS.map((a) => <i key={a.y} className="tj__mar" style={mar(a.c, 1.2)}>{a.y[3]}</i>)}</span></span>
+                        <span className="tj__pal">{ANOS.map((a) => <i key={a.y} className="tj__mar" style={mar(a.c, 1.77)}>{pick(a.l)}</i>)}</span>
                     </div>
 
                     <div className="tj__vao">
@@ -354,7 +365,7 @@ export default function Training() {
                                     return (
                                         <div key={a.y + k} className="tj__col" style={estilo} {...inicio}>
                                             {titulo}
-                                            <button type="button" className="tj__cert" onClick={() => setViewer(i)} aria-label={`${t("Abrir certificado", "Open certificate")}: ${c.t}`}
+                                            <button type="button" className="tj__cert" style={{ "--f": ordem * 2.3, "--v": ordem % 2 ? -1 : 1 } as CSSProperties} onClick={() => setViewer(i)} aria-label={`${t("Abrir certificado", "Open certificate")}: ${c.t}`}
                                                 onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) irPara.current(ordem); }}>
                                                 <img src={arquivo(col.cert)} alt="" width={w} height={h} draggable={false} />
                                                 {c.e && <em>{pick(c.e)}</em>}
@@ -367,8 +378,8 @@ export default function Training() {
                                 return (
                                     <div key={a.y + k} className="tj__col tj__fatos" style={estilo} {...inicio}>
                                         {titulo}
-                                        {col.fatos.map((f) => (
-                                            <div key={f.b.pt} className="tj__fato">
+                                        {col.fatos.map((f, q) => (
+                                            <div key={f.b.pt} className="tj__fato" style={{ "--f": coluna * 1.7 + q * 2.6 } as CSSProperties}>
                                                 {f.logo && <img src={f.logo} alt="" data-tam={f.tam} draggable={false} />}
                                                 {f.s && <em>{pick(f.s)}</em>}
                                                 <b>{pick(f.b)}</b>

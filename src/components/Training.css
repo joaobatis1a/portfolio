@@ -10,6 +10,21 @@
 .tj__pal { position: relative; flex: 1; margin-left: .16em; clip-path: inset(-.3em 0 -.1em); }
 .tj__pal i { position: absolute; left: 0; top: 0; font-style: normal; white-space: nowrap; color: var(--c); will-change: transform; }
 
+/* parado, a cor do ano balança dentro das letras como água; certificados e textos flutuam, cada um no seu tempo */
+.tj__mar { color: transparent; background-color: var(--raso); background-repeat: repeat-x; background-size: 3em 1.7em, 2.2em 1.7em; background-position: var(--x) -.02em, var(--x) -.06em; -webkit-background-clip: text; background-clip: text; }
+.tj__dig .tj__mar, .tj__pal .tj__mar { color: transparent; }
+.tj__pal .tj__mar { top: -.26em; padding-top: .26em; background-position: var(--x) .24em, var(--x) .2em; --y: .26em; }
+.tj--viva .tj__mar { animation: tjMar 9s steps(270) infinite, tjSobe 5.5s steps(80) infinite alternate; }
+.tj--viva .tj__fato > * { animation: tjBoia 6.4s ease-in-out calc(var(--f) * -1s) infinite; }
+.tj--viva .tj__fato > img { --sobe: 9px; animation-delay: calc(var(--f) * -1s - .7s); }
+.tj--viva .tj__cert img { animation: tjPaira 7.5s ease-in-out calc(var(--f) * -1s) infinite; }
+.tj--viva .tj__cert:hover img { animation-play-state: paused; }
+@keyframes tjPaira { 0%, 100% { translate: 0 -7px; rotate: calc(var(--v) * -.9deg); } 50% { translate: 0 7px; rotate: calc(var(--v) * .9deg); } }
+@keyframes tjMar { from { background-position-x: var(--x), var(--x); } to { background-position-x: calc(var(--x) - 3em), calc(var(--x) + 2.2em); } }
+@keyframes tjSobe { from { background-position-y: calc(var(--y, 0em) - .09em), calc(var(--y, 0em) - .1em); } to { background-position-y: calc(var(--y, 0em) + .06em), calc(var(--y, 0em) - .02em); } }
+@keyframes tjBoia { 0%, 100% { translate: 0 calc(var(--sobe, 5px) * -.5); } 50% { translate: 0 calc(var(--sobe, 5px) * .5); } }
+@media (prefers-reduced-motion: reduce) { .tj--viva .tj__mar, .tj--viva .tj__fato > *, .tj--viva .tj__cert img { animation: none; } }
+
 .tj__vao { position: relative; min-height: 0; }
 .tj__trilho { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: clamp(96px, 11vw, 190px); padding: 0 var(--pad); will-change: transform; }
 .tj__luz { position: absolute; left: 0; top: -22px; width: 100%; height: calc(100% + 44px); pointer-events: none; }
@@ -19,7 +34,7 @@
 .tj__cert img { display: block; max-width: none; height: var(--ch); width: auto; transition: scale .5s cubic-bezier(.2, .9, .25, 1); }
 @media (hover: hover) { .tj__cert:hover img { scale: 1.035; } }
 .tj__cert:focus-visible { outline: 2px solid #22d3ee; outline-offset: 6px; }
-.tj__cert img + * { margin-top: 14px; }
+.tj__cert img + * { margin-top: 20px; }
 .tj__cert b { display: block; font-size: clamp(15px, 1.25vw, 18px); font-weight: 600; line-height: 1.3; color: #fff; }
 .tj__cert small { display: block; margin-top: 3px; font-size: 14px; color: #a7b0b5; }
 
