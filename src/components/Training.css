@@ -1,0 +1,51 @@
+/* Trajetória: a página desce e a história entra pela direita, por cima do céu do site */
+.tj { --pad: clamp(24px, 5vw, 76px); --ano: min(16.2vw, 31svh); --ch: min(45svh, 33vw); position: relative; }
+.tj__palco { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: clip; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: clamp(74px, 10.4svh, 98px) 0 clamp(16px, 3svh, 30px); }
+
+.tj__ano { position: relative; display: flex; margin-left: var(--pad); height: calc(var(--ano) * .84); font: 400 var(--ano)/1 "Bebas Neue", Impact, sans-serif; color: #fff; }
+.tj__ano > * { line-height: .96; }
+.tj__dig { position: relative; width: .405em; clip-path: inset(-.2em 0 -.1em); }
+.tj__dig > span { display: flex; will-change: transform; }
+.tj__dig i { flex: 0 0 .405em; font-style: normal; color: var(--c); }
+.tj__pal { position: relative; flex: 1; margin-left: .16em; clip-path: inset(-.3em 0 -.1em); }
+.tj__pal i { position: absolute; left: 0; top: 0; font-style: normal; white-space: nowrap; color: var(--c); will-change: transform; }
+
+.tj__vao { position: relative; min-height: 0; }
+.tj__trilho { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: clamp(96px, 11vw, 190px); padding: 0 var(--pad); will-change: transform; }
+.tj__luz { position: absolute; left: 0; top: -22px; width: 100%; height: calc(100% + 44px); pointer-events: none; }
+.tj__col { position: relative; flex: none; translate: 0 var(--dy, 0); }
+
+.tj__cert { display: block; width: min-content; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: zoom-in; transform-origin: 50% 60%; will-change: transform; }
+.tj__cert img { display: block; max-width: none; height: var(--ch); width: auto; transition: scale .5s cubic-bezier(.2, .9, .25, 1); }
+@media (hover: hover) { .tj__cert:hover img { scale: 1.035; } }
+.tj__cert:focus-visible { outline: 2px solid #22d3ee; outline-offset: 6px; }
+.tj__cert img + * { margin-top: 14px; }
+.tj__cert b { display: block; font-size: clamp(15px, 1.25vw, 18px); font-weight: 600; line-height: 1.3; color: #fff; }
+.tj__cert small { display: block; margin-top: 3px; font-size: 14px; color: #a7b0b5; }
+
+.tj__fatos { display: grid; gap: clamp(20px, 4.6svh, 46px); width: clamp(250px, 25vw, 370px); }
+.tj__fato { will-change: transform, opacity; }
+.tj__fato img { display: block; height: clamp(60px, 9.4svh, 88px); width: auto; margin-bottom: 14px; }
+.tj__fato img[data-tam="larga"] { height: clamp(42px, 6.4svh, 60px); }
+.tj em { display: block; margin-bottom: 3px; font-size: 14px; font-style: normal; line-height: 1.35; color: #a7b0b5; }
+.tj__fato b { display: block; font-size: clamp(18px, 1.65vw, 24px); font-weight: 600; line-height: 1.22; letter-spacing: -.015em; color: #fff; }
+.tj__fato p { margin: 6px 0 0; font-size: clamp(14px, 1.1vw, 16px); line-height: 1.5; color: #b9c2c7; }
+
+
+.tj__fato img[data-tam="alta"] { height: clamp(84px, 13.5svh, 128px); }
+@media (min-width: 761px) and (max-height: 720px) { .tj { --ch: min(38.5svh, 31vw); } .tj__fatos { gap: 18px; } .tj__fato img { margin-bottom: 8px; } }
+
+@media (max-width: 760px) {
+    .tj { --ano: min(37vw, 19svh); --pala: min(24.5vw, 12.6svh); --ch: min(60vw, 32svh); }
+    .tj__palco { padding-top: 78px; }
+    .tj__ano { height: calc(var(--ano) * .84 + var(--pala) * 1.12); }
+    .tj__pal { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: calc(var(--pala) * .92); font-size: var(--pala); }
+    .tj__trilho { gap: 84px; }
+    .tj__fatos { width: min(72vw, 290px); gap: clamp(16px, 3.4svh, 34px); }
+    .tj__fato img { height: clamp(46px, 7.4svh, 62px); margin-bottom: 9px; }
+    .tj__fato img[data-tam="alta"] { height: clamp(70px, 11.5svh, 96px); }
+    .tj__fato img[data-tam="larga"] { height: clamp(32px, 5svh, 42px); }
+    .tj__fato b { font-size: 17px; } .tj__fato p { margin-top: 4px; line-height: 1.42; }
+}
+@media (max-height: 620px) { .tj__fato p { display: none; } }
+@media (min-width: 761px) and (orientation: portrait) { .tj { --ch: min(41svh, 46vw); } }

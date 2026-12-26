@@ -15,7 +15,7 @@ import { useLang } from "./i18n/context";
 function App() {
     const { t } = useLang();
     return (
-        <main className="bg-black text-white overflow-hidden">
+        <main className="bg-black text-white overflow-x-clip">
             <h1 className="sr-only">{t("João Batista Neto, Desenvolvedor Front-End em Paulista, PE | React, Next.js e TypeScript", "João Batista Neto, Front-End Developer in Paulista, Brazil | React, Next.js and TypeScript")}</h1>
             <StarBackground />
             <div className="relative z-10">

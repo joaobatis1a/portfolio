@@ -7,10 +7,10 @@ function BackToTop() {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
-        // esconde enquanto a parede de certificados está na tela: o botão fixo cobria os certificados
+        // esconde na trajetória e nas empresas: o botão fixo cobria os certificados e o prédio
         const onScroll = () => {
-            const wall = document.querySelector("[data-cert-wall]")?.getBoundingClientRect();
-            const overWall = !!wall && wall.top < window.innerHeight && wall.bottom > 0;
+            const walls = [...document.querySelectorAll("[data-cert-wall]")].map((e) => e.getBoundingClientRect());
+            const overWall = walls.some((w) => w.top < window.innerHeight && w.bottom > 0);
             setVisible(window.scrollY > 480 && !overWall);
         };
         onScroll();

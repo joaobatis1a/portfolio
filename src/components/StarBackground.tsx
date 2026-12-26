@@ -76,6 +76,11 @@ function StarBackground() {
         const onFreeze = (e: Event) => { frozen = (e as CustomEvent<boolean>).detail; };
         window.addEventListener("starfield-freeze", onFreeze);
 
+        // ── Viagem para o lado: a Trajetória avisa quantos px andou e o céu acompanha, as estrelas de perto mais que as de longe ──
+        let desvio = 0;
+        const onDrift = (e: Event) => { desvio += (e as CustomEvent<number>).detail; };
+        window.addEventListener("star-drift", onDrift);
+
         // ── Warp event ──
 
         // ── Aceleração (warp contínuo) disparada só pelo botão de voltar ao topo ──
@@ -94,9 +99,12 @@ function StarBackground() {
         // 30 fps parado, 60 fps durante o warp
         let lastFrame = 0;
         const draw = (now = 0) => {
-            if (!warpActive && warpSpeed === 0 && (frozen || now - lastFrame < 32)) { animId = requestAnimationFrame(draw); return; }
+            const andando = desvio !== 0;
+            if (!warpActive && warpSpeed === 0 && !andando && (frozen || now - lastFrame < 32)) { animId = requestAnimationFrame(draw); return; }
             lastFrame = now;
-            const k = warpActive || warpSpeed > 0 ? 1 : 2; // a 30 fps cada quadro anda o dobro
+            const k = warpActive || warpSpeed > 0 || andando ? 1 : 2;
+            const lado = (Math.max(-130, Math.min(130, desvio)) * 0.55) / window.innerWidth;
+            desvio = 0; // a 30 fps cada quadro anda o dobro
             t += 0.004 * k;
             const w = W(), h = H();
             const cx = w / 2, cy = h / 2;
@@ -135,13 +143,20 @@ function StarBackground() {
             for (const s of stars) {
                 s.pz = s.z;
                 s.z -= speed;
+                const xAntes = s.x;
+                s.x -= lado;
                 if (s.z <= 0) { resetStar(s); continue; }
 
                 const sx = (s.x / s.z) * cx + cx;
                 const sy = (s.y / s.z) * cy + cy;
-                const px2 = (s.x / s.pz) * cx + cx;
+                const px2 = (xAntes / s.pz) * cx + cx;
                 const py2 = (s.y / s.pz) * cy + cy;
 
+                if (lado && (lado > 0 ? sx < 0 : sx > w)) { // saiu por um lado: volta pelo outro, na mesma distância
+                    s.x = (lado > 0 ? 1 : -1) * s.z;
+                    s.y = (Math.random() - 0.5) * 2 * s.z;
+                    continue;
+                }
                 if (sx < 0 || sx > w || sy < 0 || sy > h) { resetStar(s); continue; }
 
                 const size = Math.max(0.3, (1 - s.z) * 2.8);
@@ -155,6 +170,10 @@ function StarBackground() {
                     ctx.lineTo(sx, sy);
                     ctx.lineWidth = size * 0.7;
                     ctx.stroke();
+                } else if (Math.abs(sx - px2) > 2.5) {
+                    ctx.globalAlpha = alpha * 0.6;
+                    ctx.fillStyle = "#b4fff0";
+                    ctx.fillRect(Math.min(sx, px2), sy - size * 0.5, Math.abs(sx - px2) + size, size);
                 } else {
                     // estrela: quadradinho (bem mais barato que arc) com tom pela profundidade
                     ctx.globalAlpha = alpha;
@@ -174,6 +193,7 @@ function StarBackground() {
             cancelAnimationFrame(animId);
             window.removeEventListener("resize", resize);
             window.removeEventListener("starfield-freeze", onFreeze);
+            window.removeEventListener("star-drift", onDrift);
             window.removeEventListener("mousemove", onMouseMove);
             window.removeEventListener("warp-hold", onHold);
         };
