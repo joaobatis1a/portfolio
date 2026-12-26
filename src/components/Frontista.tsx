@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ProjectMotion } from "./Projects";
 import { useLang } from "../i18n/context";
-import { FRONTISTA_LINKS, FRONTISTA_ROWS, type Accent, type FrontistaRow, type FrontistaTile, type Text } from "../data/frontista";
-
-const ACCENTS: Record<Accent, { text: string; soft: string; line: string }> = {
-    green: { text: "rgba(74,222,128,0.95)",  soft: "rgba(34,197,94,0.07)",  line: "rgba(34,197,94,0.28)" },
-    cyan:  { text: "rgba(103,232,249,0.95)", soft: "rgba(6,182,212,0.07)",  line: "rgba(6,182,212,0.3)" },
-    pink:  { text: "rgba(244,114,182,0.95)", soft: "rgba(225,48,108,0.07)", line: "rgba(225,48,108,0.3)" },
-};
+import { FRONTISTA_LINKS, FRONTISTA_ROWS, type FrontistaRow, type FrontistaTile, type Text } from "../data/frontista";
 
 const ratioOf = (r: string) => { const [w, h] = r.split("/").map(Number); return w / h; };
 
@@ -109,21 +103,13 @@ function MotionTile({ project, focus }: { project: string; focus: boolean }) {
     return <ProjectMotion id={project} fps={animate ? 15 : 0} />;
 }
 
+/* Post da marca: um caractere gigante cortado pela borda e a frase em cima */
 function NoteTile({ tile }: { tile: Extract<FrontistaTile, { kind: "note" }> }) {
     const tx = useText();
-    const a = ACCENTS[tile.accent ?? "green"];
     return (
-        <div style={{ position: "absolute", inset: 0, padding: "14px 16px", display: "flex", flexDirection: "column", justifyContent: "space-between",
-            background: `linear-gradient(160deg, ${a.soft}, rgba(3,7,5,0.96) 70%)` }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                {[0, 1, 2].map(i => <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", background: a.line }} />)}
-                <span style={{ marginLeft: 6, fontFamily: "monospace", fontSize: 9, letterSpacing: 1.5, color: a.text, opacity: 0.6, textTransform: "uppercase" }}>
-                    {tx(tile.tag) ?? "frontista"}
-                </span>
-            </div>
-            <p className={tile.display ? "ft-display" : "ft-note"} style={{ color: tile.display ? a.text : "rgba(225,240,230,0.88)", whiteSpace: "pre-line", margin: 0 }}>
-                {tx(tile.text)}
-            </p>
+        <div className={`ft-post${tile.green ? " ft-post--v" : ""}`}>
+            <span className="ft-sign" aria-hidden="true">{tile.sign}</span>
+            <p className={tile.display ? "ft-display" : "ft-note"}>{tx(tile.text)}</p>
         </div>
     );
 }
@@ -156,8 +142,7 @@ function Tile({ tile, height }: { tile: FrontistaTile; height: number }) {
     const width = Math.round(height * ratioOf(tile.ratio));
     const href = tile.kind === "video" || tile.kind === "image" ? tile.href : undefined;
     const title = tile.kind === "video" || tile.kind === "image" ? tx(tile.title) : undefined;
-    const accent = tile.kind === "note" ? ACCENTS[tile.accent ?? "green"].line
-        : tile.kind === "logo" ? `color-mix(in srgb, ${LOGOS[tile.project].color} 35%, transparent)` : "rgba(34,197,94,0.18)";
+    const accent = tile.kind === "logo" ? `color-mix(in srgb, ${LOGOS[tile.project].color} 35%, transparent)` : "rgba(34,197,94,0.18)";
 
     const body = (
         <>
@@ -172,7 +157,7 @@ function Tile({ tile, height }: { tile: FrontistaTile; height: number }) {
     );
 
     return (
-        <div ref={ref} className="ft-tile" style={{ width, height, borderColor: accent }}>
+        <div ref={ref} className={`ft-tile${tile.kind === "note" ? " ft-tile--post" : ""}`} style={{ width, height, borderColor: accent }}>
             {href
                 ? <a href={href} target="_blank" rel="noopener noreferrer" style={{ position: "absolute", inset: 0 }}>{body}</a>
                 : body}
@@ -315,8 +300,8 @@ export default function Frontista() {
             {/* Cabeçalho */}
             <div className="relative z-10 px-4 mb-12 text-center"
                 style={{ opacity: inView ? 1 : 0, transform: inView ? "none" : "translateY(18px)", transition: "opacity 0.6s ease, transform 0.6s ease" }}>
-                <h2 className="sec-title text-4xl md:text-5xl bg-gradient-to-r from-emerald-400 via-green-400 to-cyan-400 bg-clip-text text-transparent">
-                    <span className="text-emerald-400/40 font-light">&lt;</span>{" "}Frontista{" "}<span className="text-emerald-400/40 font-light">/&gt;</span>
+                <h2 className="ft-title" aria-label="Frontista">
+                    <i>&lt;</i> F<b>rontista</b> <i>/&gt;</i>
                 </h2>
                 <p className="mt-4 max-w-xl mx-auto text-sm leading-relaxed text-zinc-400">
                     {t("Meu sobrenome + front-end: aqui eu documento minha evolução e explico programação para quem está começando.", "My last name + front-end: where I document my growth and explain programming to beginners.")}
@@ -362,13 +347,27 @@ export default function Frontista() {
                     font-size: 12px; font-weight: 600; line-height: 1.25; color: #fff;
                     background: linear-gradient(transparent, rgba(0,0,0,0.78));
                 }
-                .ft-note { font-size: 14px; line-height: 1.5; font-family: monospace; }
-                .ft-display { font-family: "Bebas Neue", sans-serif; font-size: 34px; line-height: 0.95; letter-spacing: 1px; }
+                /* Marca: a letra em pixel já traz luz e sombra; a paleta troca as cores */
+                @font-face { font-family: "Frontista"; src: url("/fonts/frontista.woff2") format("woff2"); font-display: swap; }
+                @font-palette-values --ft-branco { font-family: "Frontista"; base-palette: 1; }
+                @font-palette-values --ft-preto { font-family: "Frontista"; base-palette: 2; }
+                @font-palette-values --ft-fundo { font-family: "Frontista"; base-palette: 3; }
+                .ft-title { margin: 0; font: 400 clamp(25px, 6.4vw, 52px)/1.2 "Frontista", "Bebas Neue", sans-serif; color: #00c853; white-space: nowrap; }
+                .ft-title b { font-weight: 400; font-palette: --ft-branco; color: #fff; }
+                .ft-title i { font-style: normal; font-palette: --ft-fundo; color: #006b33; }
+                .ft-tile--post { border: 0; border-radius: 0; }
+                .ft-post { position: absolute; inset: 0; container-type: size; overflow: hidden; background: #0f0f0f; color: #fff; }
+                .ft-post--v { background: #00c853; color: #0f0f0f; }
+                .ft-post p { position: absolute; left: 7cqmin; right: 7cqmin; top: 8cqmin; margin: 0; }
+                .ft-sign { position: absolute; right: -5cqmin; bottom: -22cqmin; font: 400 84cqmin/1 "Frontista", sans-serif; color: #00c853; }
+                .ft-post--v .ft-sign { font-palette: --ft-preto; color: #0f0f0f; }
+                .ft-note { font-size: 14px; line-height: 1.35; font-weight: 600; }
+                .ft-display { font: 400 11cqmin/1.25 "Frontista", sans-serif; font-palette: --ft-branco; white-space: pre-line; }
+                .ft-post--v .ft-display { font-palette: --ft-preto; }
                 @media (max-width: 640px) {
                     .ft-rows, .ft-copy { gap: 10px; }
                     .ft-copy { padding-right: 10px; }
                     .ft-note { font-size: 11px; }
-                    .ft-display { font-size: 24px; }
                     .ft-caption { font-size: 10px; padding: 18px 8px 7px; }
                 }
 
