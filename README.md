@@ -15,16 +15,20 @@ Site pessoal em uma única página, com navegação por rolagem entre as seçõe
 
 ## Sobre
 
-- Seis seções: Sobre, Habilidades, Projetos, Frontista, Trajetória e Contato.
+- Sete seções: Sobre, Habilidades, Projetos, Frontista, Trajetória, Experiência e Contato.
 - Treze projetos, cada um em um canal de TV. Ao trocar de canal, a tela mostra a animação do projeto ou o trailer, quando existe.
 - Cada canal tem a stack, o papel no projeto e os links para a demo e o código.
 - Textos em português e inglês, com troca no cabeçalho.
-- A seção Trajetória mostra a formação como um mapa de fases. Os certificados abrem em tela cheia.
+- A seção Trajetória é uma linha do tempo que anda para o lado conforme a página desce. Os certificados abrem em tela cheia.
+- A seção Experiência mostra meu trabalho no Grupo ACLF em uma maquete interativa.
+- A seção Frontista apresenta minha marca de conteúdo, com fonte e identidade próprias.
 - Um botão de voltar ao topo leva a página para cima com um efeito de estrelas.
 
 ## Detalhes específicos
 
 ### Navegação entre projetos
+
+![Seção Projetos, com o canal do LimpAttack aberto e a parede de canais ao lado](docs/img/projetos.png)
 
 - No computador, use as setas ou os botões de canal. Com o teclado, as setas esquerda e direita também trocam de canal.
 - No celular, deslize o dedo sobre a tela do canal.
@@ -32,8 +36,20 @@ Site pessoal em uma única página, com navegação por rolagem entre as seçõe
 
 ### Trailer
 
-- Só o LimpAttack tem trailer por enquanto. Os outros canais mostram "Trailer em breve".
+- Seis projetos têm trailer: LimpAttack, Benevo, PONTE, Praxis, Kairos e Confluência.
 - A tela do trailer usa a proporção 16:9 do vídeo, para o vídeo ocupar a tela inteira.
+
+### Trajetória
+
+![Ano de 2026 na seção Trajetória, com um certificado e os projetos do período](docs/img/trajetoria.png)
+
+- A rolagem para baixo vira movimento para o lado, e o fundo de estrelas acompanha.
+- Os anos vão de 2022 a 2026, com os cursos, os projetos premiados e o período da faculdade em que cada um foi feito.
+
+### Movimento
+
+- As animações dos projetos são desenhadas em Canvas, e a maquete da Experiência é um SVG.
+- Quem prefere menos movimento no aparelho vê a Trajetória, a Experiência e a seção Frontista sem as animações contínuas.
 
 ## Stack
 
@@ -42,7 +58,6 @@ Site pessoal em uma única página, com navegação por rolagem entre as seçõe
 - **[Vite](https://vite.dev)**: servidor de desenvolvimento e build.
 - **[Tailwind CSS](https://tailwindcss.com)** 4: estilo, pelo plugin do Vite.
 - **[react-scroll](https://github.com/fisshy/react-scroll)**: rolagem suave entre as seções.
-- **[react-type-animation](https://github.com/formium/react-type-animation)**: efeito de digitação.
 
 Sem backend e sem banco de dados: o conteúdo fica em arquivos TypeScript dentro de `src/data`.
 
@@ -75,8 +90,8 @@ O build roda `tsc -b` e depois `vite build`. O resultado vai para `dist/`, que n
 
 ```
 portfolio/
-├── docs/img/        # captura de tela usada neste README
-├── public/          # logos, certificados, fotos e o trailer do LimpAttack
+├── docs/img/        # capturas de tela usadas neste README
+├── public/          # logos, certificados, fotos, fonte e os trailers
 ├── src/
 │   ├── components/  # uma seção por arquivo (Hero, About, Projects, Training...)
 │   ├── data/        # projetos e conteúdo da seção Frontista
@@ -88,7 +103,8 @@ portfolio/
 ## Status do desenvolvimento
 
 - ✅ Seções, troca de idioma e canais dos treze projetos
-- ✅ Trailer do LimpAttack no canal
+- ✅ Trailers de seis projetos
+- ✅ Trajetória com rolagem lateral e Experiência com maquete
 - 🚧 Trailers dos demais projetos
 
 ## Créditos
