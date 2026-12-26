@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLang } from "../i18n/context";
 import { PROJECTS_TOTAL } from "../data/projects";
+import PixelPhoto from "./PixelPhoto";
 
 /* ── Frase com efeito dominó (o mesmo do hero do Praxis): cada letra é uma peça articulada na base ── */
 const lerp = (a: number[], b: number[], k: number) => "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join("");
@@ -118,36 +119,7 @@ function About() {
                 <p className="mt-4 mb-12 mx-auto max-w-xl text-center text-sm leading-relaxed text-zinc-400">{t("Quem está por trás do código.", "The person behind the code.")}</p>
 
                 <div className="abt-top">
-                    {/* Foto: inclina com o mouse e o brilho acompanha o cursor; sem mouse, balança devagar */}
-                    <div
-                        className="abt-phw"
-                        onMouseMove={e => {
-                            const el = e.currentTarget;
-                            const r = el.getBoundingClientRect();
-                            const x = (e.clientX - r.left) / r.width - 0.5;
-                            const y = (e.clientY - r.top) / r.height - 0.5;
-                            const card = el.querySelector<HTMLElement>(".abt-tilt");
-                            const glow = el.querySelector<HTMLElement>(".abt-gl");
-                            if (card) card.style.transform = `rotateY(${x * 20}deg) rotateX(${-y * 20}deg) scale(1.04)`;
-                            if (glow) { glow.style.left = `${(x + 0.5) * 100}%`; glow.style.top = `${(y + 0.5) * 100}%`; glow.style.opacity = "1"; }
-                        }}
-                        onMouseLeave={e => {
-                            const el = e.currentTarget;
-                            const card = el.querySelector<HTMLElement>(".abt-tilt");
-                            const glow = el.querySelector<HTMLElement>(".abt-gl");
-                            if (card) card.style.transform = "";
-                            if (glow) glow.style.opacity = "0";
-                        }}
-                    >
-                        <div className="abt-bd" />
-                        <div className="abt-idle">
-                            <div className="abt-tilt">
-                                <img src="/foto_perfil.jpeg" alt={t("Foto de João Batista Neto", "Photo of João Batista Neto")} draggable={false} />
-                                <div className="abt-gl" />
-                                <div className="abt-sc" />
-                            </div>
-                        </div>
-                    </div>
+                    <PixelPhoto src="/foto_recorte.webp" alt={t("Foto de João Batista Neto", "Photo of João Batista Neto")} />
 
                     <div className="abt-text">
                         <Headline inView={inView} />
@@ -187,24 +159,15 @@ function About() {
 
             <style>{`
                 .abt-top { display: grid; gap: 30px; align-items: center; }
-                .abt-top .abt-phw { order: -1; justify-self: center; }
-                @media (min-width: 860px) { .abt-top { grid-template-columns: minmax(0, 1fr) auto; gap: 56px; } .abt-top .abt-phw { order: 1; } }
-                .abt-text { display: grid; gap: 28px; min-width: 0; max-width: 640px; }
+                .abt-top .abt-foto { order: -1; justify-self: center; }
+                @media (min-width: 860px) { .abt-top { grid-template-columns: minmax(0, 1fr) auto; gap: 28px; } .abt-top .abt-foto { order: 1; } }
+                .abt-text { display: grid; gap: 28px; min-width: 0; max-width: 680px; }
 
-                .abt-phw { position: relative; perspective: 800px; flex-shrink: 0; }
-                .abt-bd { position: absolute; inset: -3px; border-radius: 18px; background: linear-gradient(135deg,#34d399,#22d3ee,#4ade80); opacity: .6; filter: blur(5px); transition: opacity .4s; }
-                .abt-phw:hover .abt-bd { opacity: 1; }
-                .abt-idle { animation: abtIdle 7s ease-in-out infinite; transform-style: preserve-3d; }
-                .abt-phw:hover .abt-idle { animation-play-state: paused; }
-                @keyframes abtIdle { 0%,100% { transform: rotateY(-5deg) rotateX(2deg); } 50% { transform: rotateY(5deg) rotateX(-2deg); } }
-                .abt-tilt { position: relative; border-radius: 16px; overflow: hidden; transition: transform .15s ease-out; transform-style: preserve-3d; will-change: transform; }
-                .abt-tilt img { display: block; width: 224px; height: 288px; max-width: 100%; object-fit: cover; object-position: top; border-radius: 16px; }
-                @media (min-width: 860px) { .abt-tilt img { width: 256px; height: 320px; } }
-                .abt-gl { position: absolute; width: 130px; height: 130px; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none;
-                    background: radial-gradient(circle, rgba(255,255,255,.2), transparent 70%); opacity: 0; transition: opacity .2s; left: 50%; top: 50%; }
-                .abt-sc { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,.06) 3px, rgba(0,0,0,.06) 4px); }
+                .abt-foto { display: block; width: 256px; aspect-ratio: 752 / 1184; touch-action: pan-y;
+                    -webkit-mask: linear-gradient(#000 88%, transparent); mask: linear-gradient(#000 88%, transparent); }
+                @media (min-width: 860px) { .abt-foto { width: 318px; } }
 
-                .abt-hl { margin: 0; font-weight: 700; font-size: clamp(1.8rem, 4.4vw, 2.7rem); line-height: 1.14; letter-spacing: -.03em; color: #fff; }
+                .abt-hl { margin: 0; font-weight: 700; font-size: clamp(1.8rem, 4.4vw, 2.55rem); line-height: 1.14; letter-spacing: -.03em; color: #fff; }
                 .abt-swap { display: grid; }
                 .abt-ph { grid-area: 1 / 1; pointer-events: none; }
                 .abt-wd { display: inline-block; white-space: nowrap; }
@@ -245,7 +208,7 @@ function About() {
                     .abt-cap { flex-direction: column; align-items: center; gap: 2px; } .abt-cap i { font-size: 1.25rem; }
                 }
                 @media (prefers-reduced-motion: reduce) {
-                    .abt-idle, .abt-wi, .abt-fl, .abt-cap, .abt-gold, .abt-lgw::before { animation: none; }
+                    .abt-wi, .abt-fl, .abt-cap, .abt-gold, .abt-lgw::before { animation: none; }
                     .abt-aw { opacity: 1; transform: none; }
                 }
             `}</style>
