@@ -1,0 +1,38 @@
+/* Grupo ACLF: azul e verdes da logo */
+.mq { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 80px); width: min(1080px, 100% - 48px); margin: 0 auto; padding: 40px 0 96px; font-family: Montserrat, Poppins, sans-serif; color: #fff; }
+
+.mq__hoje { margin: 0; font-weight: 700; font-size: clamp(18px, 1.7vw, 23px); letter-spacing: -.02em; color: #93b35f; }
+.mq__hoje > span:not(.sr-only) { display: inline-block; margin-right: .28em; }
+.mq__hoje i { display: inline-block; font-style: normal; animation: mqOnda 3.2s ease-in-out calc(var(--k) * .11s - 4s) infinite; }
+@keyframes mqOnda { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-3px); } }
+.mq h3 { margin: 6px 0 0; font-weight: 800; font-size: clamp(28px, 3.3vw, 44px); line-height: 1.04; letter-spacing: -.035em; }
+.mq__cargo { margin: 12px 0 0; font-weight: 500; font-size: clamp(15px, 1.15vw, 16.5px); line-height: 1.55; max-width: 39ch; color: #b9c0c9; }
+.mq__cargo b { font-weight: 700; color: #fff; }
+.mq__lista { list-style: none; margin: clamp(20px, 3.6svh, 34px) 0 0; padding: 0; }
+.mq__lista button { display: block; width: 100%; padding: 5px 0; border: 0; background: none; font: inherit; font-weight: 700; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.2; letter-spacing: -.02em; text-align: left; color: #7f8a95; cursor: pointer; transition: color .3s, transform .45s cubic-bezier(.2, .9, .25, 1); }
+.mq__lista button[aria-pressed="true"] { color: #fff; transform: translateX(12px); }
+.mq__lista button:focus-visible { outline: 2px solid #93b35f; outline-offset: 2px; }
+.mq__texto { margin: 16px 0 0; min-height: 3em; max-width: 40ch; font-weight: 500; font-size: clamp(16px, 1.2vw, 17.5px); line-height: 1.5; color: #d5e4c0; animation: mqTexto .45s cubic-bezier(.2, .9, .25, 1); }
+@keyframes mqTexto { from { opacity: 0; transform: translateX(20px); } }
+.mq__ferramentas { display: grid; grid-template-columns: repeat(6, 32px); gap: 18px 24px; margin-top: 20px; }
+.mq__ferramentas span { animation: mqApp 4.6s ease-in-out var(--o) infinite; }
+.mq__ferramentas img { display: block; width: 32px; height: 32px; object-fit: contain; }
+.mq__ferramentas img[data-n="Sefaz"] { filter: brightness(0) invert(1); }
+.mq__ferramentas img[data-n="Gshop"] { filter: brightness(1.7); }
+@keyframes mqApp { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-5px); } }
+
+.mq__cena svg { display: block; width: 100%; max-height: min(80svh, 720px); overflow: visible; }
+.mq__predio { cursor: pointer; transform: scaleY(0); transition: transform .7s cubic-bezier(.2, 1.2, .3, 1); }
+.mq__cena[data-erguida] .mq__predio { transform: none; transition-delay: calc(var(--n) * 90ms); }
+.mq__cena[data-erguida] .mq__predio[data-on] { transform: translateY(-24px); transition-delay: 0s; }
+.mq__predio polygon { transition: fill .45s; }
+.mq__f0 { fill: #2b3d23; } .mq__f1 { fill: #3b5330; } .mq__f2 { fill: #5b6f3b; } .mq__j { fill: #0a1024; }
+.mq__predio[data-on] .mq__f0 { fill: #446137; } .mq__predio[data-on] .mq__f1 { fill: #5f8645; } .mq__predio[data-on] .mq__f2 { fill: #93b35f; } .mq__predio[data-on] .mq__j { fill: #ffe9a8; }
+
+@media (max-width: 860px) {
+    .mq { grid-template-columns: minmax(0, 1fr); gap: 26px; width: min(520px, 100% - 40px); padding: 34px 0 72px; }
+    .mq__cena { order: -1; }
+    .mq__cena svg { max-height: 58svh; }
+    .mq__lista { margin-top: 18px; } .mq__lista button { padding: 7px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mq__predio, .mq__lista button { transition: none; } .mq__texto, .mq__hoje i, .mq__ferramentas span { animation: none; } }
