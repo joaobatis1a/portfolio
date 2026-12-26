@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useRef, useState, type CSSPropert
 import "./Projects.css";
 import { UNLOCKED } from "../data/projects";
 import { useLang, type L10n } from "../i18n/context";
-import { drawBenevoVaral } from "./benevoVaral";
+import { drawBenevoCodigo } from "./benevoCodigo";
 import { drawPraxisPontos } from "./praxisPontos";
-import { drawKairosHora } from "./kairosHora";
+import { drawKairosLink } from "./kairosLink";
 import { drawConfluenciaCidade } from "./confluenciaCidade";
 import { drawPontePass } from "./pontePass";
 
@@ -239,12 +239,85 @@ const laHpBar = (x: number, y: number, w: number, frac: number) => {
 };
 
 // LimpAttack: um turno de batalha como no jogo. A Mão Podre aparece, Nala (de costas) usa Sabão Líquido duas vezes,
-// leva um golpe de Mãos Sujas no meio e vence com higiene
+// leva um golpe de Mãos Sujas no meio e vence com higiene.
+// Antes da batalha a tela pisca três vezes (achou um inimigo) e depois dela a espuma lava a tela e vem a vitória.
+const LA_T = { luta: 1.75, fim: 15.3, ciclo: 19.6 };
+// Nala de frente, com os sprites do jogo: comemorando no ar e de pé no chão
+const NALA_FRENTE_PAL: Record<string, string> = { A: "#100000", B: "#482000", C: "#c0b070", D: "#e8d890", E: "#804000", F: "#280800", G: "#b86800", H: "#c88800", I: "#e0b030", J: "#f8f8f8", K: "#d8d8d8", L: "#808080", M: "#b0b0b0", N: "#801010", O: "#f81010" };
+const NALA_FELIZ = "...AA............AA.. ...ABA..........ABA.. ...ACBAA......AABCA.. ...ADCBBA....ABBCDA.. ...ADCEBBF..FBBECDA.. ...FCDCFEEFFEEFCDCF.. ...FECGGHIDDIHGGCEF.. ...FEGHIIDDDDIIHGEF.. ....FGHHIIIIIIHHGF... ....FGHAAIIIIAAHGF... ...FEGHAJHHHHJAHGEF.. ...FEGHAFGGGGFAHGEF.. .AFEEGGAFEEEEFAGGEEFA ..AFEEGKJIFFIJKGEEFA. ...AFFGLKJAAJKLGFFA.. ...AGEFLMNNNNMLFEEBA. ...AHGLFMNOONMFEHHHEA ..AGGELLFNOONFEHIIIHA .AEEEBEMFKOOKFEGBGBGA AGHHGGFLMFKKFMFEFEFEA AEBGBEFELMFFMLFFFAAA. AEFEFEAFFFFFFFFFA.... .AAAAA.AFFA.AFFFA.... .......AFFA.AFFA..... ........AA..AFFA..... .............AA......".split(" ");
+const NALA_PE = "...AA............AA... ...ABA..........ABA... ...ACBAA......AABCA... ...ADCBBA....ABBCDA... ...ADCEBBF..FBBECDA... ...FCDCFEEFFEEFCDCF... ...FECGGHHIIHHGGCEF... ...FEGHIDDDDDDIHGEF... ....FGHIIDDDDIIHGF.... ....FGHHIIIIIIHHGF.... ...FEGHAAIIIIAAHGEF... ...FEGHAJHHHHJAHGEF... .AFEEGGAFHHHHFAGGEEFA. ..AFEEGAFGGGGFAGEEFA.. ....FFGKJIDDIJKGFF.... ....FGFLJJIIJJLFGF.... ...AGGMFKJFFJKFMGGA... ...AGGKKFKAAKFKKGGA... ...AGHKJKFMMFKJKHGA... ...AGIHKJKFFKJKHIGA... ...AEIIHKJJJJKHIIEA... ....AGHHFKKKKFHHGA.... ....AGGFBFFFFBFGGA.... ....AEGABBAABBFGEA.... ....AEEFBA..ABAEEA.... ....AEEFAA..AAFEEA.... ...ABBBBA....ABBBBA... ...AGEGBA....ABGEGA... ...AEBEBA....ABEBEA... ....AAAA......AAAA....".split(" ");
+// transição da landing: blocos escuros que tomam a tela na diagonal. k de 0 (aberta) a 1 (fechada)
+const laBlocos = (k: number, volta = false) => {
+  let o = "";
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 11; x++) {
+    const d = (x + y) / 16, q = pxClamp((k * 1.5 - (volta ? 1 - d : d)) * 3), w = 20.1 * q;
+    if (q > 0) o += `<rect x="${pxF(x * 20 + 10 - w / 2)}" y="${pxF(y * 20 + 10 - w / 2)}" width="${pxF(w)}" height="${pxF(w)}" fill="${LA.nav}"/>`;
+  }
+  return o;
+};
+// letras com contorno em degrau e base grossa; dy leva cada letra na sua altura
+const laTitulo = (x: number, y: number, z: number, w: string, dy: string) => {
+  let o = "";
+  for (const [dx, d] of [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4], [0, -1.4], [-1.4, 0], [1.4, 0], [-1.4, 3.6], [0, 3.6], [1.4, 3.6]]) o += pxText(x + dx, y + d, z, w, LA.nav, "middle", dy);
+  return o + pxText(x, y, z, w, LA.ama, "middle", dy);
+};
+// onda de espuma que lava a tela de baixo para cima: topo e fundo são as alturas das duas bordas
+const laEspuma = (topo: number, fundo: number, s: number) => {
+  const tufo = (r: number) => pxCached(`la-tufo${r}`, () => pxEllipse(0, 0, r, r, 2, "#ffffff") + pxEllipse(r * 0.2, r * 0.3, r * 0.62, r * 0.55, 2, "#e4f3ff"));
+  let o = `<rect y="${pxF(topo)}" width="220" height="${pxF(Math.max(0, fundo - topo))}" fill="#ffffff"/>`;
+  for (let i = 0; i < 12; i++) {
+    const r = 12 + ((i * 5) % 4) * 2;
+    o += pxAt(i * 20, topo + Math.sin(s * 9 + i * 1.7) * 3, tufo(r)) + pxAt(i * 20 + 8, fundo + Math.sin(s * 8 + i * 2.1) * 3, tufo(r));
+  }
+  return o;
+};
+// a bolha que leva a Mão Podre embora
+const laPrisao = () => pxCached("la-prisao", () => {
+  let o = pxEllipse(0, 0, 25, 25, 1.5, "rgba(214,237,255,.38)");
+  for (let k = 0; k < 104; k++) { const a = (k / 104) * Math.PI * 2; o += `<rect x="${pxF(Math.round((Math.cos(a) * 25) / 1.5) * 1.5 - 0.75)}" y="${pxF(Math.round((Math.sin(a) * 25) / 1.5) * 1.5 - 0.75)}" width="1.54" height="1.54" fill="#ffffff"/>`; }
+  return o + `<rect x="-15" y="-16.5" width="6" height="3" fill="#ffffff"/><rect x="-18" y="-13.5" width="3" height="6" fill="#ffffff"/><rect x="13.5" y="12" width="3" height="3" fill="#ffffff"/>`;
+});
+// a vitória é no próprio campo da batalha, agora limpo: bolhas no ar e a Nala pulando na plataforma
+const laCampo = () => pxCached("la-campo", () => {
+  let o = `<rect width="220" height="96" fill="${LA.ceu}"/><rect y="52" width="220" height="44" fill="${LA.cla}"/>`;
+  for (let y = 40, k = 0; y < 52; y += 4, k++) o += `<rect y="${y}" width="220" height="${1 + k}" fill="${LA.cla}"/>`;
+  for (let x = 0; x < 220; x += 4) { const h = 9 + 5 * Math.sin(x / 15) + 3 * Math.sin(x / 6.3); o += `<rect x="${x}" y="${pxF(94 - h)}" width="4.04" height="${pxF(h + 1)}" fill="#6fb985"/>`; }
+  o += `<rect y="94" width="220" height="46" fill="#a6dd8c"/>`;
+  for (let y = 98, k = 0; y < 140; y += 5 + k, k++) o += `<rect y="${y}" width="220" height="1.6" fill="#8fce78"/>`;
+  return o + pxEllipse(110, 118, 46, 9, 1.5, "#5da552") + pxEllipse(110, 116.2, 41, 6.6, 1.5, "#c9efb0");
+});
+function laVitoria(s: number, t: number, titulo: string, sub: string) {
+  let o = laCampo();
+  for (let i = 0; i < 9; i++) {
+    const k = (s * (0.13 + (i % 3) * 0.03) + i * 0.37) % 1, r = 3 + (i % 3) * 1.6;
+    o += pxAt(14 + ((i * 53) % 192) + Math.sin(s * 1.6 + i * 2) * 5, 112 - k * 130, laBubble(r, 1.5), ` opacity="${pxF(Math.min(1, k * 6))}"`);
+  }
+  // a Mão Podre sobe devagar dentro da bolha, tonta
+  const sobe = pxEase((s - 0.3) / 1.1), bx = 37 + Math.sin(s * 1.3) * 3, by = 150 - sobe * 68 - Math.max(0, s - 1.4) * 5, mao = pxSprite(25, 26, maoPodreShapes(t), MAO.line, 1.25, { base: MAO.b, light: MAO.l, mid: MAO.s, dark: MAO.dk });
+  o += `<g transform="translate(${pxF(bx)} ${pxF(by)})"><g transform="rotate(${pxF(Math.sin(s * 2.1) * 16)})">${pxAt(-16, -17, mao)}</g>${laPrisao()}</g>`;
+  // a Nala cai no lugar e pula no ritmo: no ar comemora, no chão fica de pé
+  const ritmo = (s * 1.7) % 1, noAr = s > 1.15 && ritmo < 0.62, alto = noAr ? Math.sin((ritmo / 0.62) * Math.PI) * 11 : 0, cai = (1 - pxEase((s - 0.35) / 0.45)) * -120;
+  const nala = noAr ? pxCached("la-feliz", () => pxGrid(NALA_FELIZ, NALA_FRENTE_PAL, 2.2)) : pxCached("la-pe", () => pxGrid(NALA_PE, NALA_FRENTE_PAL, 2.2));
+  const larg = 32 - alto, base = 117;
+  o += `<rect x="${pxF(110 - larg / 2)}" y="${base - 1}" width="${pxF(larg)}" height="2.4" fill="#7fbf6a"/>`;
+  o += pxAt(noAr ? 87 : 86, base - (noAr ? NALA_FELIZ.length : NALA_PE.length) * 2.2 - alto + cai, nala);
+  // cada letra do título cai na sua vez e depois passa uma ola por elas
+  const alt = [...titulo].map((_, i) => { const q = pxClamp((s - 0.75 - i * 0.07) / 0.4), m = q - 1; return -80 * (1 - (1 + 2.6 * m * m * m + 1.6 * m * m)) - Math.max(0, Math.sin((s - 1.8) * 5 - i * 0.6)) * (s > 1.8 ? 3 : 0); });
+  o += laTitulo(110, 44, 36, titulo, ` dy="${alt.map((a, i) => pxF(a - (i ? alt[i - 1] : 0))).join(" ")}"`);
+  if (s > 1.5) {
+    const w = sub.slice(0, Math.ceil(sub.length * pxClamp((s - 1.5) / 0.5)));
+    for (const [dx, dy] of [[-0.9, 0], [0.9, 0], [0, -0.9], [0, 0.9], [0.9, 1.8], [-0.9, 1.8]]) o += pxText(211 + dx, 132 + dy, 11.5, w, LA.nav, "end");
+    o += pxText(211, 132, 11.5, w, "#ffffff", "end");
+  }
+  return o;
+}
 function LimpattackEffect() {
   const { t: tr } = useLang();
-  const t = useClock();
+  const clock = useClock();
+  const t = useContext(ClockFps) === 0 ? 5.6 : clock;
   const cycle = 13;
-  const p = (t % cycle) / cycle;
+  const now = t % LA_T.ciclo, antes = now < 1.45;
+  const p = pxClamp((now - LA_T.luta) / cycle);
 
   let s = laStage();
   for (let k = 0; k < 2; k++) {
@@ -307,6 +380,8 @@ function LimpattackEffect() {
   });
   if (p > 0.45 && p < 0.55) s += pxText(70, 62 - pxEase((p - 0.45) / 0.1) * 8, 7, "-5", LA.red, "middle", ` stroke="#ffffff" stroke-width="1.2" paint-order="stroke"`);
 
+  // antes da piscada ainda não há batalha: as caixas entram junto com o inimigo
+  if (!antes) {
   // caixa da Mão Podre (canto de cima à esquerda), como a barra de HP do jogo
   s += laPxBox(12, 17, 87, 23, LA.cre, LA.nav, LA.az);
   s += pxText(17, 26.4, 6.6, "MÃO PODRE", LA.nav);
@@ -348,6 +423,19 @@ function LimpattackEffect() {
       s += `<rect x="${pxF(sx - 0.8)}" y="${pxF(sy - 3)}" width="1.6" height="6" fill="#ffffff" opacity="${pxF(tw)}"/><rect x="${pxF(sx - 3)}" y="${pxF(sy - 0.8)}" width="6" height="1.6" fill="#ffffff" opacity="${pxF(tw)}"/>`;
     }
   }
+  }
+
+  // encontro: três piscadas espaçadas (nunca mais de três por segundo) e os blocos que abrem na batalha
+  [0.3, 0.72, 1.14].forEach((a, i) => { if (now > a && now < a + 0.18) s += `<rect width="220" height="140" fill="${i === 1 ? LA.nav : "#ffffff"}"/>`; });
+  if (now > 1.2 && now < 2.2) s += now < 1.6 ? laBlocos((now - 1.2) / 0.36) : laBlocos(1 - (now - 1.6) / 0.6, true);
+  // vitória: uma onda de espuma lava a batalha e deixa o campo limpo
+  const v = now - LA_T.fim;
+  if (v > 0) s = laVitoria(v, t, tr("VITÓRIA!", "VICTORY!"), tr("Nala venceu!", "Nala wins!"));
+  const onda = (k: number) => { const q = pxClamp(k); return 162 - 192 * q * q * (3 - 2 * q); };
+  if (v > -0.75 && v < 0.85) s += laEspuma(onda((v + 0.75) / 0.72), onda((v + 0.12) / 0.85), v);
+  // a volta ao começo é por um véu, sem corte seco
+  const veu = Math.max(pxClamp((now - LA_T.ciclo + 0.4) / 0.4), 1 - pxClamp(now / 0.25));
+  if (veu > 0) s += `<rect width="220" height="140" fill="${LA.nav}" opacity="${pxF(veu)}"/>`;
 
   return <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" style={SVG_STYLE} aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />;
 }
@@ -371,9 +459,8 @@ function PixelScene({ draw, still }: { draw: (cv: HTMLCanvasElement, t: number, 
   return <canvas ref={ref} width={660} height={420} style={{ ...SVG_STYLE, objectFit: "cover", imageRendering: "pixelated" }} aria-hidden="true" />;
 }
 
-// Benevo: varal de roldana entre dois sobrados do Recife Antigo, em pixel art como o card do LimpAttack.
-// Ana puxa o varal, as peças atravessam a rua e a Carla pega o vestido rosa (desenho em benevoVaral.ts)
-const BenevoEffect = () => <PixelScene draw={drawBenevoVaral} />;
+// Benevo: o código de retirada trava número a número e a porta entrega a peça (benevoCodigo.ts)
+const BenevoEffect = () => <PixelScene draw={drawBenevoCodigo} still={6.6} />;
 
 // PONTE: o Ponte Pass ocupa a tela, recebe os três selos e vira para mostrar o QR (pontePass.ts)
 const PonteEffect = () => <PixelScene draw={drawPontePass} still={9.8} />;
@@ -381,8 +468,8 @@ const PonteEffect = () => <PixelScene draw={drawPontePass} still={9.8} />;
 // Praxis: os mesmos pontos escrevem cada frase e desenham o que ela diz (praxisPontos.ts)
 const PraxisEffect = () => <PixelScene draw={drawPraxisPontos} still={11.2} />;
 
-// Kairos: a hora que o cliente toca no celular cresce e vira a barbearia
-const KairosEffect = () => <PixelScene draw={drawKairosHora} still={12.6} />;
+// Kairos: as perguntas de sempre lotam a tela e o cliente marca sozinho pelo link
+const KairosEffect = () => <PixelScene draw={drawKairosLink} still={9.9} />;
 
 // Relógio compartilhado pelos efeitos novos: segundos desde a montagem
 /* Quadros por segundo das animações: 60 no mapa, menos no carrossel do Frontista (várias ao mesmo tempo) */
