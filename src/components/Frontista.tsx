@@ -116,7 +116,7 @@ function NoteTile({ tile }: { tile: Extract<FrontistaTile, { kind: "note" }> }) 
 
 const LOGOS: Record<string, { name: string; src: string; color: string; round?: boolean }> = {
     praxis:     { name: "Praxis",     src: "/logos/projects/praxis.png",     color: "#4f7df9" },
-    ponte:      { name: "PONTE",      src: "/logos/projects/ponte.png",      color: "#fb923c" },
+    ponte:      { name: "PONTE",      src: "/logos/projects/ponte-animado.svg", color: "#fb923c" },
     benevo:     { name: "Benevo",     src: "/logos/projects/benevo.png",     color: "#93c5fd", round: true },
     limpattack: { name: "Limpattack", src: "/logos/projects/limpattack.png", color: "#fb923c" },
 };
